@@ -26,7 +26,8 @@ export class MyAnnoncesComponent implements OnInit {
   showCategoryFilter = false;
   selectedCategory = '';
   categories: any[] = [];
-  private apiUrl = 'https://localhost:7283/api/annonces';
+  private readonly apiBase = 'http://localhost:5000/api';
+  private readonly apiUrl = `${this.apiBase}/listings`;
 
   constructor(private http: HttpClient, private authService: AuthService) {}
 
@@ -36,9 +37,9 @@ export class MyAnnoncesComponent implements OnInit {
   }
 
   loadCategories() {
-    this.http.get<any[]>('https://localhost:7283/api/menus').subscribe(menus => {
+    this.http.get<any[]>(`${this.apiBase}/menus`).subscribe(menus => {
       menus.forEach(m => {
-        this.http.get<any[]>(`https://localhost:7283/api/categories/for-deposit/${m.id}`).subscribe(cats => {
+        this.http.get<any[]>(`${this.apiBase}/categories/for-deposit/${m.id}`).subscribe(cats => {
           cats.forEach(c => this.categories.push({ ...c, menuName: m.name }));
         });
       });
@@ -46,9 +47,8 @@ export class MyAnnoncesComponent implements OnInit {
   }
 
   load() {
-    const email = this.authService.getEmail();
     const sort = this.sortBy === 'price_asc' ? 'price_asc' : this.sortBy === 'price_desc' ? 'price_desc' : 'date';
-    this.http.get<any[]>(`${this.apiUrl}/my?email=${encodeURIComponent(email)}&sortBy=${sort}`).subscribe(data => {
+    this.http.get<any[]>(`${this.apiUrl}/mine?sortBy=${sort}`).subscribe(data => {
       this.annonces = data;
       this.publishedCount = data.filter(a => a.status === 'published').length;
       this.expiredCount = data.filter(a => a.status === 'expired').length;

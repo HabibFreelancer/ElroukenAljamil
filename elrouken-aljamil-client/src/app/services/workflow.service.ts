@@ -43,7 +43,7 @@ export interface Workflow {
 
 @Injectable({ providedIn: 'root' })
 export class WorkflowService {
-  private apiUrl = 'https://localhost:7283/api/workflow';
+  private apiUrl = 'http://localhost:5000/api/workflow';
 
   constructor(private http: HttpClient) {}
 

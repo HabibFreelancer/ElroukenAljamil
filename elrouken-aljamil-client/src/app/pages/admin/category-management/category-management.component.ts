@@ -27,7 +27,7 @@ export class CategoryManagementComponent implements OnInit {
   totalPages = 1;
   pages: number[] = [];
   currentCategory = { id: 0, menuId: 0, parentCategoryId: null as number | null, name: '', slug: '', isLink: true, showInDeposit: true, displayOrder: 0, isActive: true };
-  private apiUrl = 'https://localhost:7283/api';
+  private apiUrl = 'http://localhost:5000/api';
 
   constructor(private http: HttpClient) {}
 

@@ -109,10 +109,7 @@
                     "Port": 5001
                 }
             ],
-            "AuthenticationOptions": {
-                "AuthenticationProviderKey": "Bearer",
-                "AllowedScopes": []
-            }
+            "AuthenticationOptions": { "AuthenticationProviderKey": "Bearer", "AllowedScopes": [] }
         },
         {
             "UpstreamPathTemplate": "/api/listings/{id}",

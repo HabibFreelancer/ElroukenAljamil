@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -54,14 +55,81 @@ public class AiDescriptionService : IAiDescriptionService
     {
         var category = context.TryGetProperty("category", out var cat) ? cat.GetString() ?? "" : "";
         var propertyType = context.TryGetProperty("propertyType", out var pt) ? pt.GetString() ?? "" : "";
-        var isImmobilier = category.Contains("immobilier", StringComparison.OrdinalIgnoreCase) || category.Contains("immobili", StringComparison.OrdinalIgnoreCase);
-        var isBureauCommerce = category.Contains("bureau", StringComparison.OrdinalIgnoreCase) || category.Contains("commerce", StringComparison.OrdinalIgnoreCase);
 
-        return isBureauCommerce
-            ? GenerateFallbackBureauCommerce(context)
-            : isImmobilier
-                ? GenerateFallbackImmobilier(context, propertyType)
-                : GenerateFallbackDescription(context);
+        var normalized = category.ToLowerInvariant().Normalize(System.Text.NormalizationForm.FormD);
+        normalized = new string(normalized.Where(c => System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.NonSpacingMark).ToArray());
+
+        var isVehicule = normalized.Contains("vehicules") || normalized.Contains("voiture") || normalized.Contains("moto");
+        var isImmobilier = !isVehicule && (normalized.Contains("immobilier") || normalized.Contains("immobili"));
+        var isBureauCommerce = normalized.Contains("bureau") || normalized.Contains("commerce");
+
+        if (isVehicule) return GenerateFallbackVehicule(context);
+        if (isBureauCommerce) return GenerateFallbackBureauCommerce(context);
+        if (isImmobilier) return GenerateFallbackImmobilier(context, propertyType);
+        return GenerateFallbackDescription(context);
+    }
+
+    private string GenerateFallbackVehicule(JsonElement context)
+    {
+        var sb = new StringBuilder();
+        var brand       = GetValue(context, "brand") ?? "";
+        var model       = GetValue(context, "model") ?? "";
+        var year        = GetValue(context, "year") ?? "";
+        var fuel        = GetValue(context, "fuel") ?? "";
+        var mileage     = GetValue(context, "mileage") ?? "";
+        var gearbox     = GetValue(context, "gearbox") ?? "";
+        var dinPower    = GetValue(context, "dinPower") ?? "";
+        var fiscalPower = GetValue(context, "fiscalPower") ?? "";
+        var vehicleType = GetValue(context, "vehicleType") ?? "";
+        var seats       = GetValue(context, "seats") ?? "";
+        var doors       = GetValue(context, "doors") ?? "";
+        var color       = GetValue(context, "color") ?? "";
+        var techControl = GetValue(context, "technicalControl") ?? "";
+        var cylindree   = GetValue(context, "cylindree") ?? "";
+        var motoType    = GetValue(context, "motoType") ?? "";
+        var license     = GetValue(context, "license") ?? "";
+
+        var isMoto = !string.IsNullOrEmpty(cylindree) || !string.IsNullOrEmpty(motoType);
+
+        if (isMoto)
+        {
+            sb.Append($"Je vends ma {brand} {model}".Trim());
+            if (!string.IsNullOrEmpty(year)) sb.Append($" de {year}");
+            if (!string.IsNullOrEmpty(mileage)) sb.Append($" avec seulement {mileage} km au compteur");
+            sb.AppendLine(".");
+            if (!string.IsNullOrEmpty(brand))       sb.AppendLine($"- Marque : {brand}");
+            if (!string.IsNullOrEmpty(model))       sb.AppendLine($"- Modèle : {model}");
+            if (!string.IsNullOrEmpty(year))        sb.AppendLine($"- Année : {year}");
+            if (!string.IsNullOrEmpty(mileage))     sb.AppendLine($"- Kilométrage : {mileage} km");
+            if (!string.IsNullOrEmpty(cylindree))   sb.AppendLine($"- Cylindrée : {cylindree}");
+            if (!string.IsNullOrEmpty(motoType))    sb.AppendLine($"- Type : {motoType}");
+            if (!string.IsNullOrEmpty(color))       sb.AppendLine($"- Couleur : {color}");
+            if (!string.IsNullOrEmpty(license))     sb.AppendLine($"- Permis : {license}");
+        }
+        else
+        {
+            sb.Append($"Je vends mon {brand} {model}".Trim());
+            if (!string.IsNullOrEmpty(year)) sb.Append($" de {year}");
+            if (!string.IsNullOrEmpty(vehicleType)) sb.Append($", un {vehicleType} spacieux et confortable");
+            if (!string.IsNullOrEmpty(mileage)) sb.Append($" avec seulement {mileage} km au compteur");
+            sb.AppendLine(".");
+            if (!string.IsNullOrEmpty(brand))       sb.AppendLine($"- Marque : {brand}");
+            if (!string.IsNullOrEmpty(model))       sb.AppendLine($"- Modèle : {model}");
+            if (!string.IsNullOrEmpty(year))        sb.AppendLine($"- Année : {year}");
+            if (!string.IsNullOrEmpty(mileage))     sb.AppendLine($"- Kilométrage : {mileage} km");
+            if (!string.IsNullOrEmpty(dinPower))    sb.AppendLine($"- Motorisation : {dinPower} Ch");
+            if (!string.IsNullOrEmpty(fuel))        sb.AppendLine($"- Carburant : {fuel}");
+            if (!string.IsNullOrEmpty(gearbox))     sb.AppendLine($"- Boîte de vitesses : {gearbox}");
+            if (!string.IsNullOrEmpty(color))       sb.AppendLine($"- Couleur : {color}");
+            if (!string.IsNullOrEmpty(vehicleType)) sb.AppendLine($"- Type de véhicule : {vehicleType}");
+            if (!string.IsNullOrEmpty(seats))       sb.AppendLine($"- Nombre de sièges : {seats}");
+            if (!string.IsNullOrEmpty(doors))       sb.AppendLine($"- Nombre de portes : {doors}");
+            if (!string.IsNullOrEmpty(fiscalPower)) sb.AppendLine($"- Puissance fiscale : {fiscalPower} CV");
+            if (!string.IsNullOrEmpty(techControl)) sb.AppendLine($"- Contrôle technique : Valide jusqu'en {techControl}");
+        }
+
+        sb.AppendLine("\nN'hésitez pas à me contacter pour plus d'informations ou pour convenir d'un essai !");
+        return sb.ToString().Trim();
     }
 
     private string GenerateFallbackDescription(JsonElement context)

@@ -41,6 +41,19 @@ export class AuthService {
     return this.getUser()?.phone || '';
   }
 
+  seedDevUser(): void {
+    if (!localStorage.getItem('user')) {
+      const devUser: User = {
+        userId: '99E120E9-734F-4318-894D-E68B263E3E5F',
+        email: 'admin@elrouken.local',
+        firstName: 'Admin',
+        lastName: 'ElRouken',
+        phone: '20 000 000'
+      };
+      localStorage.setItem('user', JSON.stringify(devUser));
+    }
+  }
+
   getFullName(): string {
     const u = this.getUser();
     if (u) return `${u.firstName || ''} ${u.lastName || ''}`.trim();

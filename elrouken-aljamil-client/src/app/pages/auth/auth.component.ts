@@ -13,7 +13,7 @@ import { HttpClient } from '@angular/common/http';
 })
 export class AuthComponent {
   step: 'welcome' | 'login' | 'login-password' | 'account-type' | 'verify-email' | 'password' | 'phone' | 'verify-phone' = 'welcome';
-  private apiUrl = 'https://localhost:7283/api/auth';
+  private apiUrl = 'http://localhost:5000/api/auth';
 
   email = '';
   maskedEmail = '';

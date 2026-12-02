@@ -41,7 +41,7 @@ export class DeposerAnnonceComponent implements OnInit {
   browserCategories: any[] = [];
   private searchSubject = new Subject<string>();
   private searchCache: { [key: string]: any[] } = {};
-  private apiUrl = 'https://localhost:7283/api';
+  private apiUrl = 'http://localhost:5000/api';
   categoryError = false;
 
   annonce = {
@@ -157,7 +157,7 @@ export class DeposerAnnonceComponent implements OnInit {
           this.suggestedCategories = this.searchCache[query];
           if (this.searchCache[query].length === 0) this.openCategoryBrowser();
         } else {
-          this.http.get<any[]>(`${this.apiUrl}/annonces/suggest-categories?query=${encodeURIComponent(query)}`)
+          this.http.get<any[]>(`${this.apiUrl}/listings/suggest-categories?query=${encodeURIComponent(query)}`)
             .subscribe(data => {
               this.searchCache[query] = data;
               this.suggestedCategories = data;
@@ -278,7 +278,7 @@ export class DeposerAnnonceComponent implements OnInit {
 
   private checkAdType(categoryName: string, menuName?: string) {
     if (this.selectedCategoryId) {
-      this.http.get<any[]>(`${this.apiUrl}/annonces/ad-types/${this.selectedCategoryId}`)
+      this.http.get<any[]>(`${this.apiUrl}/listings/adtypes/${this.selectedCategoryId}`)
         .subscribe(data => {
           this.adTypes = data;
           this.showAdType = data.length > 0;
@@ -312,7 +312,7 @@ export class DeposerAnnonceComponent implements OnInit {
   }
 
   selectSlot(slot: number) {
-    // Si aucune photo n'est encore téléchargée, forcer le slot 0 (couverture)
+    // Si aucune photo n'est encore tÃ©lÃ©chargÃ©e, forcer le slot 0 (couverture)
     if (this.photos.length === 0) {
       this.activeSlot = 0;
     } else {
@@ -419,7 +419,7 @@ export class DeposerAnnonceComponent implements OnInit {
       const ctx = canvas.getContext('2d')!;
 
       if (this.isCropping && Math.abs(this.cropEnd.x - this.cropStart.x) > 5 && Math.abs(this.cropEnd.y - this.cropStart.y) > 5) {
-        // Calculer les coordonnées de recadrage
+        // Calculer les coordonnÃ©es de recadrage
         const left = Math.min(this.cropStart.x, this.cropEnd.x) / 100 * img.naturalWidth;
         const top = Math.min(this.cropStart.y, this.cropEnd.y) / 100 * img.naturalHeight;
         const width = Math.abs(this.cropEnd.x - this.cropStart.x) / 100 * img.naturalWidth;
@@ -463,38 +463,30 @@ export class DeposerAnnonceComponent implements OnInit {
 
   private applyWorkflow(wf: Workflow) {
     this.workflow = wf;
-    this.workflowSteps = wf.steps;
-    // Only initialize formData if it's empty (don't overwrite restored data)
+    // Exclude the 'title' step â€” handled by the static step 1
+    this.workflowSteps = wf.steps.filter(s => s.stepKey !== 'title');
     if (Object.keys(this.formData).length === 0) {
-      for (const step of wf.steps) {
+      for (const step of this.workflowSteps) {
         for (const field of step.fields) {
           this.formData[field.fieldKey] = field.defaultValue || '';
         }
       }
-      if (this.formData['poste'] !== undefined) {
-        this.formData['poste'] = this.annonce.title;
-      }
-      if (this.formData['email'] !== undefined) {
-        this.formData['email'] = this.authService.getEmail();
-      }
-      if (this.formData['phone'] !== undefined) {
-        this.formData['phone'] = this.authService.getPhone();
-      }
+      if (this.formData['email'] !== undefined) this.formData['email'] = this.authService.getEmail();
+      if (this.formData['phone'] !== undefined) this.formData['phone'] = this.authService.getPhone();
     }
     this.saveState();
   }
 
+  // workflowSteps[0] = currentStep 2, workflowSteps[1] = currentStep 3, etc.
   getWorkflowStep(stepIndex: number): WorkflowStep | null {
     if (!this.workflowSteps.length) return null;
-    // Step 1 = title (always), step 2+ comes from workflow (skip "title" step in workflow)
-    const dynamicSteps = this.workflowSteps.filter(s => s.stepKey !== 'title');
-    const idx = stepIndex - 2; // starts at step 2 in the UI
-    return idx >= 0 && idx < dynamicSteps.length ? dynamicSteps[idx] : null;
+    const idx = stepIndex - 2;
+    return idx >= 0 && idx < this.workflowSteps.length ? this.workflowSteps[idx] : null;
   }
 
   getTotalSteps(): number {
     if (this.workflow && this.workflowSteps.length > 0) {
-      return this.workflowSteps.length;
+      return this.workflowSteps.length + 1; // step 1 (static) + workflow steps
     }
     return this.isEmploiCategory() ? 8 : 4;
   }
@@ -507,35 +499,33 @@ export class DeposerAnnonceComponent implements OnInit {
       }
       return true;
     }
-    // Validate photos step (configurable per workflow)
+
     if (this.workflow && this.workflowSteps.length > 0) {
-      const stepIndex = this.currentStep - 1;
-      if (stepIndex >= 0 && stepIndex < this.workflowSteps.length && this.workflowSteps[stepIndex].stepKey === 'photos' && this.workflowSteps[stepIndex].isRequired) {
+      // workflowSteps[0] = currentStep 2, so index = currentStep - 2
+      const idx = this.currentStep - 2;
+      const step = idx >= 0 && idx < this.workflowSteps.length ? this.workflowSteps[idx] : null;
+
+      if (step?.stepKey === 'photos' && step.isRequired) {
         if (this.photos.filter(p => p).length === 0) {
           this.photosError = true;
           return false;
         }
       }
-    }
-    // Validate dynamic workflow step fields
-    const step = this.getWorkflowStep(this.currentStep);
-    if (step) {
-      let valid = true;
-      for (const field of step.fields) {
-        // Only validate fields that are currently visible
-        if (field.isRequired && this.isFieldVisible(field) && !this.formData[field.fieldKey]?.toString().trim()) {
-          this.fieldErrors[field.fieldKey] = true;
-          valid = false;
+
+      if (step) {
+        let valid = true;
+        for (const field of step.fields) {
+          if (field.isRequired && this.isFieldVisible(field) && !this.formData[field.fieldKey]?.toString().trim()) {
+            this.fieldErrors[field.fieldKey] = true;
+            valid = false;
+          }
         }
-      }
-      // For immobilier details step, also require propertyType
-      if (step.stepKey === 'details' && this.isImmobilierCategory()) {
-        if (!this.formData['propertyType']) {
+        if (step.stepKey === 'details' && this.isImmobilierCategory() && !this.formData['propertyType']) {
           this.fieldErrors['propertyType'] = true;
           valid = false;
         }
+        return valid;
       }
-      return valid;
     }
     return true;
   }
@@ -674,12 +664,12 @@ export class DeposerAnnonceComponent implements OnInit {
     this.immatSuccess = '';
 
     if (!immat) {
-      this.immatError = 'Veuillez saisir un numéro d\'immatriculation.';
+      this.immatError = 'Veuillez saisir un numÃ©ro d\'immatriculation.';
       return;
     }
 
     // Tunisian plate format: 123 TU 1234 or 123TU1234
-    const tunisianFormat = /^(\d{1,3})\s*(?:TU|تونس)\s*(\d{1,4})$/i;
+    const tunisianFormat = /^(\d{1,3})\s*(?:TU|ØªÙˆÙ†Ø³)\s*(\d{1,4})$/i;
     if (!tunisianFormat.test(immat)) {
       this.immatError = 'Format invalide. Le format tunisien est : 123 TU 4567';
       return;
@@ -690,7 +680,7 @@ export class DeposerAnnonceComponent implements OnInit {
       next: (data) => {
         this.immatLoading = false;
         if (data && data.brand) {
-          this.immatSuccess = `Véhicule identifié : ${data.brand} ${data.model || ''} (${data.year || ''})`;
+          this.immatSuccess = `VÃ©hicule identifiÃ© : ${data.brand} ${data.model || ''} (${data.year || ''})`;
           // Auto-fill form fields
           if (data.brand) this.formData['brand'] = data.brand.toLowerCase();
           if (data.model) this.formData['model'] = data.model.toLowerCase().replace(/\s+/g, '_');
@@ -701,12 +691,12 @@ export class DeposerAnnonceComponent implements OnInit {
           if (data.dinPower) this.formData['dinPower'] = data.dinPower;
           if (data.firstCirculation) this.formData['firstCirculation'] = data.firstCirculation;
         } else {
-          this.immatSuccess = 'Immatriculation validée. Veuillez remplir les informations manuellement.';
+          this.immatSuccess = 'Immatriculation validÃ©e. Veuillez remplir les informations manuellement.';
         }
       },
       error: () => {
         this.immatLoading = false;
-        this.immatSuccess = 'Immatriculation validée. Aucune information trouvée, veuillez remplir manuellement.';
+        this.immatSuccess = 'Immatriculation validÃ©e. Aucune information trouvÃ©e, veuillez remplir manuellement.';
       }
     });
   }
@@ -886,7 +876,7 @@ export class DeposerAnnonceComponent implements OnInit {
     renault: [{value:'clio',label:'Clio'},{value:'megane',label:'Megane'},{value:'captur',label:'Captur'},{value:'kadjar',label:'Kadjar'},{value:'scenic',label:'Scenic'},{value:'talisman',label:'Talisman'},{value:'kangoo',label:'Kangoo'},{value:'twingo',label:'Twingo'},{value:'zoe',label:'Zoe'},{value:'arkana',label:'Arkana'},{value:'austral',label:'Austral'}],
     citroen: [{value:'c1',label:'C1'},{value:'c3',label:'C3'},{value:'c4',label:'C4'},{value:'c5_aircross',label:'C5 Aircross'},{value:'berlingo',label:'Berlingo'},{value:'ds3',label:'DS3'},{value:'ds4',label:'DS4'},{value:'ds7',label:'DS7'}],
     volkswagen: [{value:'polo',label:'Polo'},{value:'golf',label:'Golf'},{value:'tiguan',label:'Tiguan'},{value:'touran',label:'Touran'},{value:'passat',label:'Passat'},{value:'t_roc',label:'T-Roc'},{value:'t_cross',label:'T-Cross'},{value:'arteon',label:'Arteon'},{value:'id3',label:'ID.3'},{value:'id4',label:'ID.4'}],
-    bmw: [{value:'serie1',label:'Série 1'},{value:'serie2',label:'Série 2'},{value:'serie3',label:'Série 3'},{value:'serie4',label:'Série 4'},{value:'serie5',label:'Série 5'},{value:'x1',label:'X1'},{value:'x3',label:'X3'},{value:'x5',label:'X5'},{value:'x6',label:'X6'},{value:'ix',label:'iX'}],
+    bmw: [{value:'serie1',label:'SÃ©rie 1'},{value:'serie2',label:'SÃ©rie 2'},{value:'serie3',label:'SÃ©rie 3'},{value:'serie4',label:'SÃ©rie 4'},{value:'serie5',label:'SÃ©rie 5'},{value:'x1',label:'X1'},{value:'x3',label:'X3'},{value:'x5',label:'X5'},{value:'x6',label:'X6'},{value:'ix',label:'iX'}],
     mercedes: [{value:'classe_a',label:'Classe A'},{value:'classe_b',label:'Classe B'},{value:'classe_c',label:'Classe C'},{value:'classe_e',label:'Classe E'},{value:'classe_s',label:'Classe S'},{value:'gla',label:'GLA'},{value:'glb',label:'GLB'},{value:'glc',label:'GLC'},{value:'gle',label:'GLE'},{value:'eqc',label:'EQC'}],
     audi: [{value:'a1',label:'A1'},{value:'a3',label:'A3'},{value:'a4',label:'A4'},{value:'a5',label:'A5'},{value:'a6',label:'A6'},{value:'q2',label:'Q2'},{value:'q3',label:'Q3'},{value:'q5',label:'Q5'},{value:'q7',label:'Q7'},{value:'e_tron',label:'e-tron'}],
     toyota: [{value:'yaris',label:'Yaris'},{value:'corolla',label:'Corolla'},{value:'c_hr',label:'C-HR'},{value:'rav4',label:'RAV4'},{value:'land_cruiser',label:'Land Cruiser'},{value:'hilux',label:'Hilux'},{value:'camry',label:'Camry'},{value:'aygo',label:'Aygo'}],
@@ -900,7 +890,7 @@ export class DeposerAnnonceComponent implements OnInit {
     seat: [{value:'ibiza',label:'Ibiza'},{value:'leon',label:'Leon'},{value:'arona',label:'Arona'},{value:'ateca',label:'Ateca'},{value:'tarraco',label:'Tarraco'}],
     skoda: [{value:'fabia',label:'Fabia'},{value:'octavia',label:'Octavia'},{value:'kamiq',label:'Kamiq'},{value:'karoq',label:'Karoq'},{value:'kodiaq',label:'Kodiaq'},{value:'superb',label:'Superb'}],
     suzuki: [{value:'swift',label:'Swift'},{value:'vitara',label:'Vitara'},{value:'s_cross',label:'S-Cross'},{value:'jimny',label:'Jimny'},{value:'ignis',label:'Ignis'}],
-    autre: [{value:'autre',label:'Autre modèle'}]
+    autre: [{value:'autre',label:'Autre modÃ¨le'}]
   };
 
   onAddressInput(fieldKey: string) {
@@ -919,7 +909,7 @@ export class DeposerAnnonceComponent implements OnInit {
       brand: this.formData['brand'] || '',
       model: this.formData['model'] || ''
     };
-    this.http.post<any>(`${this.apiUrl}/annonces/price-estimate`, payload).subscribe({
+    this.http.post<any>(`${this.apiUrl}/listings/price-estimate`, payload).subscribe({
       next: (data) => { this.priceEstimate = data; this.updatePriceGauge(); },
       error: () => { this.priceEstimate = null; }
     });
@@ -998,8 +988,13 @@ export class DeposerAnnonceComponent implements OnInit {
     }, 200);
   }
 
+  private normalizeStr(s: string): string {
+    return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+
   get isVehiculeCategory(): boolean {
-    return this.annonce.category.toLowerCase().includes('véhicules') || this.annonce.category.toLowerCase().includes('vehicules');
+    const cat = this.normalizeStr(this.annonce.category);
+    return cat.includes('vehicules') || cat.includes('voiture') || cat.includes('moto');
   }
 
   draggedSlot: number | null = null;
@@ -1083,19 +1078,13 @@ export class DeposerAnnonceComponent implements OnInit {
   }
 
   private onStepChanged() {
-    // Pre-fill title field in description step
     this.prefillDescriptionStep();
 
-    // Load price estimate when entering price step
     if (this.workflow && this.workflowSteps.length > 0) {
-      const stepIndex = this.currentStep - 1;
-      if (stepIndex >= 0 && stepIndex < this.workflowSteps.length && this.workflowSteps[stepIndex].stepKey === 'price') {
-        this.loadPriceEstimate();
-      }
-      // Auto-fill address and show map when entering location step
-      if (stepIndex >= 0 && stepIndex < this.workflowSteps.length && this.workflowSteps[stepIndex].stepKey === 'location') {
-        this.initLocationStep();
-      }
+      const idx = this.currentStep - 2; // workflowSteps[0] = currentStep 2
+      const step = idx >= 0 && idx < this.workflowSteps.length ? this.workflowSteps[idx] : null;
+      if (step?.stepKey === 'price') this.loadPriceEstimate();
+      if (step?.stepKey === 'location') this.initLocationStep();
     }
 
     // Re-display map if returning to a location step with address already filled
@@ -1158,7 +1147,8 @@ export class DeposerAnnonceComponent implements OnInit {
   }
 
   isImmobilierCategory(): boolean {
-    const cat = this.annonce.category.toLowerCase();
+    if (this.isVehiculeCategory) return false;
+    const cat = this.normalizeStr(this.annonce.category);
     return cat.includes('immobilier') || cat.includes('immobili')
         || cat.includes('ventes') || cat.includes('locations')
         || cat.includes('location/') || cat.includes('neuf')
@@ -1264,7 +1254,7 @@ export class DeposerAnnonceComponent implements OnInit {
       extraData: this.workflow ? this.formData : { ...this.emploiForm }
     };
 
-    this.http.post<any>(`${this.apiUrl}/annonces/draft`, payload).subscribe({
+    this.http.post<any>(`${this.apiUrl}/listings/draft`, payload).subscribe({
       next: () => {
         this.savingDraft = false;
         this.showQuitModal = false;
@@ -1326,7 +1316,7 @@ export class DeposerAnnonceComponent implements OnInit {
       }
     };
 
-    this.http.post<any>(`${this.apiUrl}/annonces`, payload).subscribe({
+    this.http.post<any>(`${this.apiUrl}/listings`, payload).subscribe({
       next: (res) => {
         this.submittedAnnonceId = res.id;
         this.submitting = false;
@@ -1337,7 +1327,7 @@ export class DeposerAnnonceComponent implements OnInit {
       },
       error: () => {
         this.submitting = false;
-        alert('Une erreur est survenue. Veuillez réessayer.');
+        alert('Une erreur est survenue. Veuillez rÃ©essayer.');
       }
     });
   }

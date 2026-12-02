@@ -17,7 +17,7 @@ export class AnnonceDetailComponent implements OnInit {
   isFavorited = false;
   messageText = '';
   messageSent = false;
-  private apiUrl = 'https://localhost:7283/api/annonces';
+  private apiUrl = 'http://localhost:5000/api/annonces';
 
   constructor(private http: HttpClient, private route: ActivatedRoute, private authService: AuthService) {}
 

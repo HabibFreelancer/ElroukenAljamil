@@ -6,6 +6,10 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 	<ItemGroup>
+		<Content Update="ocelot.json" CopyToOutputDirectory="Always" />
+		<Content Update="ocelot.Development.json" CopyToOutputDirectory="Always" />
+	</ItemGroup>
+	<ItemGroup>
 		<!-- Ocelot : reverse proxy et routage vers les microservices -->
 		<PackageReference Include="Ocelot" Version="23.0.*" />
 		<!-- Cache des réponses au niveau du gateway -->

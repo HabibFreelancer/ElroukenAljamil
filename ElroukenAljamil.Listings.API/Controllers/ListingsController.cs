@@ -132,8 +132,7 @@ namespace ElroukenAljamil.Listings.API.Controllers
             [FromQuery] string? sortBy,
             CancellationToken ct)
         {
-            var userId = _currentUser.UserId.ToString();
-            var result = await _mediator.Send(new GetMyListingsQuery(userId, search, status, sortBy), ct);
+            var result = await _mediator.Send(new GetMyListingsQuery(_currentUser.UserId.ToString(), search, status, sortBy), ct);
             return Ok(result);
         }
 

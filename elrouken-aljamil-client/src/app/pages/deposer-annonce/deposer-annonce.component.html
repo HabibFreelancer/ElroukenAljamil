@@ -103,7 +103,7 @@
     <ng-container *ngIf="workflow && workflowSteps.length > 0">
       <ng-container *ngFor="let step of workflowSteps; let i = index">
         <!-- Photos step (special handling) -->
-        <div class="form-card" *ngIf="currentStep === (i + 1) && step.stepKey === 'photos'">
+        <div class="form-card" *ngIf="currentStep === (i + 2) && step.stepKey === 'photos'">
           <h2 style="margin-bottom: 10px;">{{ step.title }}</h2>
           <p class="drag-hint" *ngIf="isVehiculeCategory">Faites glisser vos photos pour changer leur ordre</p>
           <p class="sub-title" style="margin-bottom: 20px; display: block;">{{ step.subtitle || 'Vos photos' }}</p>
@@ -147,7 +147,7 @@
         </div>
 
         <!-- Details step for Immobilier: property type icons + "Les critères indispensables" -->
-        <div class="form-card" *ngIf="currentStep === (i + 1) && step.stepKey === 'details' && isImmobilierCategory()">
+        <div class="form-card" *ngIf="currentStep === (i + 2) && step.stepKey === 'details' && isImmobilierCategory()">
           <h2 class="step-title">{{ step.title }}</h2>
           <p class="step-subtitle" *ngIf="step.subtitle">{{ step.subtitle }}</p>
 
@@ -288,7 +288,7 @@
         </div>
 
         <!-- Price step for Location immobilier: loyer + dépôt de garantie -->
-        <div class="form-card" *ngIf="currentStep === (i + 1) && step.stepKey === 'price' && isLocationCategory()">
+        <div class="form-card" *ngIf="currentStep === (i + 2) && step.stepKey === 'price' && isLocationCategory()">
           <h2 class="step-title">{{ step.title }}</h2>
           <p class="step-subtitle location-price-intro">
             Vous le savez, le prix est important. Soyez juste, mais ayez en tête une marge de négociation si besoin.
@@ -312,8 +312,8 @@
           </ng-container>
         </div>
 
-        <!-- Generic dynamic step (not title, not photos, not immobilier details, not location price) -->
-        <div class="form-card" *ngIf="currentStep === (i + 1) && step.stepKey !== 'title' && step.stepKey !== 'photos' && !(step.stepKey === 'details' && isImmobilierCategory()) && !(step.stepKey === 'price' && isLocationCategory())">
+        <!-- Generic dynamic step (not photos, not immobilier details, not location price) -->
+        <div class="form-card" *ngIf="currentStep === (i + 2) && step.stepKey !== 'photos' && !(step.stepKey === 'details' && isImmobilierCategory()) && !(step.stepKey === 'price' && isLocationCategory())">
           <h2 class="step-title">{{ step.title }}</h2>
           <p class="step-subtitle" *ngIf="step.subtitle">{{ step.subtitle }}</p>
 

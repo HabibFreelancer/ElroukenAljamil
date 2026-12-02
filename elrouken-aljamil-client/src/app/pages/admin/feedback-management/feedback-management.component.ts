@@ -12,7 +12,7 @@ import { NgFor, NgIf, DatePipe } from '@angular/common';
 export class FeedbackManagementComponent implements OnInit {
   feedbacks: any[] = [];
   stats: any = null;
-  private apiUrl = 'https://localhost:7283/api/feedback';
+  private apiUrl = 'http://localhost:5000/api/feedback';
 
   constructor(private http: HttpClient) {}
 

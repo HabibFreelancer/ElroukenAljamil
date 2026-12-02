@@ -24,7 +24,7 @@ export class MenuManagementComponent implements OnInit {
   totalPages = 1;
   pages: number[] = [];
   currentMenu = { id: 0, name: '', slug: '', icon: '', displayOrder: 0, isActive: true };
-  private apiUrl = 'https://localhost:7283/api/menus';
+  private apiUrl = 'http://localhost:5000/api/menus';
 
   constructor(private http: HttpClient) {}
 

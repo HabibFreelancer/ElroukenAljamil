@@ -19,7 +19,7 @@ export class AdtypeManagementComponent implements OnInit {
   editing = false;
   searchText = '';
   current = { id: 0, categoryId: 0, label: '', description: '', isDefault: false, displayOrder: 0, isActive: true };
-  private apiUrl = 'https://localhost:7283/api';
+  private apiUrl = 'http://localhost:5000/api';
 
   constructor(private http: HttpClient) {}
 

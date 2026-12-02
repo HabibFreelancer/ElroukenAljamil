@@ -16,7 +16,7 @@ export class WorkflowManagementComponent implements OnInit {
   workflows: any[] = [];
   filteredWorkflows: any[] = [];
   categories: any[] = [];
-  private apiUrl = 'https://localhost:7283/api/workflow';
+  private apiUrl = 'http://localhost:5000/api/workflow';
   searchText = '';
   activeView: 'workflows' | 'steps' | 'fields' = 'workflows';
 
@@ -58,10 +58,10 @@ export class WorkflowManagementComponent implements OnInit {
   }
 
   loadCategories() {
-    this.http.get<any[]>('https://localhost:7283/api/menus').subscribe(menus => {
+    this.http.get<any[]>('http://localhost:5000/api/menus').subscribe(menus => {
       this.categories = [];
       menus.forEach(m => {
-        this.http.get<any[]>(`https://localhost:7283/api/categories/for-deposit/${m.id}`).subscribe(cats => {
+        this.http.get<any[]>(`http://localhost:5000/api/categories/for-deposit/${m.id}`).subscribe(cats => {
           cats.forEach(c => this.categories.push({ ...c, menuName: m.name }));
         });
       });

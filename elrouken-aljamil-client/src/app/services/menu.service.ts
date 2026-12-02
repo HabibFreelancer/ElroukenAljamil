@@ -26,7 +26,7 @@ export interface Category {
 
 @Injectable({ providedIn: 'root' })
 export class MenuService {
-  private apiUrl = 'https://localhost:7283/api';
+  private apiUrl = 'http://localhost:5000/api';
 
   constructor(private http: HttpClient) {}
 
