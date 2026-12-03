@@ -316,6 +316,24 @@
         },
 
         // =============================================================
+        // GEOCODE PROXY (port 5001)
+        // =============================================================
+        {
+            "UpstreamPathTemplate": "/api/geocode/search",
+            "UpstreamHttpMethod": [ "GET" ],
+            "DownstreamPathTemplate": "/api/geocode/search",
+            "DownstreamScheme": "http",
+            "DownstreamHostAndPorts": [ { "Host": "localhost", "Port": 5001 } ]
+        },
+        {
+            "UpstreamPathTemplate": "/api/geocode/reverse",
+            "UpstreamHttpMethod": [ "GET" ],
+            "DownstreamPathTemplate": "/api/geocode/reverse",
+            "DownstreamScheme": "http",
+            "DownstreamHostAndPorts": [ { "Host": "localhost", "Port": 5001 } ]
+        },
+
+        // =============================================================
         // VEHICLE LOOKUP (port 5001)
         // =============================================================
         {

@@ -1,14 +1,69 @@
-import { Component } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { NgFor } from '@angular/common';
+import { Component, OnInit } from '@angular/core';
+import { RouterLink, ActivatedRoute } from '@angular/router';
+import { NgFor, NgIf, DecimalPipe } from '@angular/common';
+import { HttpClient, HttpClientModule } from '@angular/common/http';
+
+interface SearchItem {
+  id: string;
+  title: string;
+  description: string;
+  price: number;
+  currency: string;
+  category: string;
+  city: string;
+  thumbnailUrl: string | null;
+  sellerName: string;
+  publishedAt: string;
+}
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, NgFor],
+  imports: [RouterLink, NgFor, NgIf, DecimalPipe, HttpClientModule],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss'
 })
-export class HomeComponent {
+export class HomeComponent implements OnInit {
+  private readonly apiUrl = 'http://localhost:5000/api';
+
+  searchQuery = '';
+  searchResults: SearchItem[] = [];
+  searchTotal = 0;
+  searchPage = 1;
+  searchTotalPages = 0;
+  isSearching = false;
+  isSearchMode = false;
+
+  constructor(private route: ActivatedRoute, private http: HttpClient) {}
+
+  ngOnInit() {
+    this.route.queryParams.subscribe(params => {
+      const q = params['q']?.trim();
+      if (q) {
+        this.searchQuery = q;
+        this.searchPage = params['page'] ? +params['page'] : 1;
+        this.runSearch();
+      } else {
+        this.isSearchMode = false;
+        this.searchResults = [];
+      }
+    });
+  }
+
+  runSearch() {
+    this.isSearching = true;
+    this.isSearchMode = true;
+    const params: any = { query: this.searchQuery, page: this.searchPage, pageSize: 20 };
+    this.http.get<any>(`${this.apiUrl}/search`, { params }).subscribe({
+      next: (res) => {
+        this.searchResults = res.items || [];
+        this.searchTotal = res.totalCount || 0;
+        this.searchTotalPages = res.totalPages || 0;
+        this.isSearching = false;
+      },
+      error: () => { this.isSearching = false; }
+    });
+  }
+
   categories = [
     {
       name: "Voitures d'occasion",

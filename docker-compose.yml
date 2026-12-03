@@ -100,6 +100,30 @@ services:
       timeout: 5s
       retries: 5
 
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: elrouken-mailpit
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    networks:
+      - elrouken-network
+    restart: unless-stopped
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:7.17.15
+    container_name: elrouken-kibana
+    ports:
+      - "5601:5601"
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    networks:
+      - elrouken-network
+    restart: unless-stopped
+
   # =============================================================
   # MICROSERVICES
   # =============================================================
@@ -267,6 +291,11 @@ services:
       - Jwt__Secret=${JWT_SECRET}
       - Jwt__Issuer=Marketplace.Identity
       - Jwt__Audience=Marketplace
+      - Smtp__UseMailpit=true
+      - Smtp__Host=mailpit
+      - Smtp__Port=1025
+      - Smtp__FromEmail=noreply@elrouken.local
+      - Smtp__FromName=Elrouken Aljamil
     depends_on:
       sqlserver:
         condition: service_healthy
@@ -274,6 +303,8 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      mailpit:
+        condition: service_started
     networks:
       - elrouken-network
 

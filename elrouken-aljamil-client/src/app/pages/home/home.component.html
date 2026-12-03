@@ -11,6 +11,49 @@
   </div>
 </div>
 
+<!-- RÉSULTATS DE RECHERCHE -->
+<div class="search-results-section" *ngIf="isSearchMode">
+  <div class="search-results-header">
+    <div *ngIf="isSearching" class="search-loading">
+      <i class="fa-solid fa-spinner fa-spin"></i> Recherche en cours...
+    </div>
+    <div *ngIf="!isSearching">
+      <h2>{{ searchTotal }} résultat{{ searchTotal > 1 ? 's' : '' }} pour <em>"{{ searchQuery }}"</em></h2>
+    </div>
+  </div>
+
+  <div class="listings-grid" *ngIf="!isSearching && searchResults.length > 0">
+    <article class="product-card" *ngFor="let item of searchResults">
+      <div class="seller-info">
+        <div class="seller-avatar">{{ item.sellerName.charAt(0) }}</div>
+        <span class="seller-name">{{ item.sellerName }}</span>
+      </div>
+      <div class="product-img">
+        <img *ngIf="item.thumbnailUrl" [src]="item.thumbnailUrl" [alt]="item.title" loading="lazy" />
+        <div *ngIf="!item.thumbnailUrl" class="img-placeholder"><i class="fa-solid fa-image"></i></div>
+        <button class="btn-fav" aria-label="Ajouter aux favoris">
+          <i class="fa-regular fa-heart"></i>
+        </button>
+      </div>
+      <div class="product-info">
+        <h4>{{ item.title }}</h4>
+        <p class="price">{{ item.price | number:'1.0-0' }} {{ item.currency }}</p>
+        <p class="meta"><i class="fa-solid fa-location-dot"></i> {{ item.city }}</p>
+        <p class="meta category-tag">{{ item.category }}</p>
+      </div>
+    </article>
+  </div>
+
+  <div class="search-empty" *ngIf="!isSearching && searchResults.length === 0">
+    <i class="fa-solid fa-magnifying-glass"></i>
+    <p>Aucune annonce trouvée pour <strong>"{{ searchQuery }}"</strong>.</p>
+    <p>Essayez avec d'autres mots-clés ou parcourez nos catégories.</p>
+  </div>
+</div>
+
+<!-- CONTENU NORMAL (masqué en mode recherche) -->
+<ng-container *ngIf="!isSearchMode">
+
 <div class="cta-panel">
   <h2>C'est le moment de vendre</h2>
   <a routerLink="/deposer" class="btn-deposer">Déposer une annonce</a>
@@ -303,6 +346,8 @@
     </div>
   </div>
 </section>
+
+</ng-container>
 
 <section class="footer-section">
   <div class="footer-grid">

@@ -2,11 +2,14 @@ services:
 
   # En mode dev local, on ne lance QUE l'infrastructure.
   # Les microservices tournent depuis Visual Studio / dotnet run.
-  # Utiliser : docker compose -f docker-compose.yml -f docker-compose.override.yml up sqlserver rabbitmq elasticsearch redis minio -d
+  # Utiliser : docker compose -f docker-compose.yml -f docker-compose.override.yml up sqlserver rabbitmq elasticsearch redis minio mailpit -d
 
   elasticsearch:
     environment:
       - ES_JAVA_OPTS=-Xms256m -Xmx256m
+
+  # mailpit : pas de profile → toujours disponible en dev local
+  # kibana  : pas de profile → toujours disponible en dev local
 
   # Désactiver les microservices et le gateway en mode dev local
   identity-api:

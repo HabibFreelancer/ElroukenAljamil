@@ -40,6 +40,14 @@ namespace ElroukenAljamil.Listings.Infrastructure
             services.AddScoped<IHuggingFaceService, HuggingFaceService>();
             services.AddHttpClient("vehicle");
 
+            // HttpClient Nominatim (geocoding proxy)
+            services.AddHttpClient("nominatim", client =>
+            {
+                client.BaseAddress = new Uri("https://nominatim.openstreetmap.org/");
+                client.DefaultRequestHeaders.Add("User-Agent", "ElroukenAljamil/1.0");
+                client.Timeout = TimeSpan.FromSeconds(10);
+            });
+
             // Event publishing
             services.AddScoped<ListingIntegrationEventPublisher>();
 

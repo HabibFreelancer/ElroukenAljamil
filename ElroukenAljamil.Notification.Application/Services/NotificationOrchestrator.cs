@@ -35,7 +35,8 @@ namespace ElroukenAljamil.Notification.Application.Services
             NotificationType type,
             string language,
             Dictionary<string, object> templateData,
-            CancellationToken ct = default)
+            CancellationToken ct = default,
+            string? recipientEmailOverride = null)
         {
             _logger.LogInformation("Orchestration notification {Type} pour destinataire {RecipientId}", type, recipientId);
 
@@ -60,9 +61,28 @@ namespace ElroukenAljamil.Notification.Application.Services
                 var title = await _renderer.RenderAsync(template.TitleTemplate, templateData, ct);
                 var body = await _renderer.RenderAsync(template.BodyTemplate, templateData, ct);
 
-                var notification = NotificationRecord.Create(recipientId, type, channel, title, body);
+                var emailMetadata = (channel == NotificationChannel.Email && recipientEmailOverride is not null)
+                    ? recipientEmailOverride
+                    : null;
+                var notification = NotificationRecord.Create(recipientId, type, channel, title, body, emailMetadata);
                 await _notificationRepo.AddAsync(notification, ct);
                 _logger.LogDebug("Notification {Type} créée via canal {Channel} pour {RecipientId}", type, channel, recipientId);
+
+                var sender = _senders.FirstOrDefault(s => s.Channel == channel);
+                if (sender is not null)
+                {
+                    try
+                    {
+                        await sender.SendAsync(notification, ct);
+                        notification.MarkAsSent();
+                        _logger.LogInformation("Notification {Type} envoyée via {Channel} pour {RecipientId}", type, channel, recipientId);
+                    }
+                    catch (Exception ex)
+                    {
+                        notification.MarkAsFailed(ex.Message);
+                        _logger.LogError(ex, "Échec envoi {Channel} pour notification {NotificationId}", channel, notification.Id);
+                    }
+                }
             }
 
             _logger.LogInformation("Orchestration notification {Type} terminée pour {RecipientId}", type, recipientId);

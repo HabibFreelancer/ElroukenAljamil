@@ -53,7 +53,7 @@ namespace ElroukenAljamil.Search.Infrastructure
                 busConfig.AddConsumer<ListingUpdatedConsumer>();
                 busConfig.AddConsumer<ListingDeactivatedConsumer>();
                 busConfig.AddConsumer<MediaDeletedSearchConsumer>();
-            });
+            }, serviceName: "search");
 
             return services;
         }

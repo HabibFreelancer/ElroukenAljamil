@@ -171,7 +171,7 @@ export class DeposerAnnonceComponent implements OnInit {
 
     this.addressSubject.pipe(debounceTime(500)).subscribe(query => {
       if (query.length >= 3) {
-        this.http.get<any[]>(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=json&countrycodes=tn&limit=5`)
+        this.http.get<any[]>(`${this.apiUrl}/geocode/search?q=${encodeURIComponent(query)}&limit=5`)
           .subscribe(data => this.addressResults = data);
       } else {
         this.addressResults = [];
@@ -226,7 +226,7 @@ export class DeposerAnnonceComponent implements OnInit {
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(pos => {
         const { latitude, longitude } = pos.coords;
-        this.http.get<any>(`https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`)
+        this.http.get<any>(`${this.apiUrl}/geocode/reverse?lat=${latitude}&lon=${longitude}`)
           .subscribe(data => {
             if (data && data.display_name) {
               this.emploiForm.address = data.display_name;
@@ -1100,7 +1100,7 @@ export class DeposerAnnonceComponent implements OnInit {
 
       const address = this.formData['address'] || this.emploiForm.address;
       if (address && this.selectedAddress) {
-        this.http.get<any[]>(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(address)}&format=json&limit=1`)
+        this.http.get<any[]>(`${this.apiUrl}/geocode/search?q=${encodeURIComponent(address)}&limit=1`)
           .subscribe(results => {
             if (results && results.length > 0) {
               this.showMap(parseFloat(results[0].lat), parseFloat(results[0].lon));
@@ -1117,7 +1117,7 @@ export class DeposerAnnonceComponent implements OnInit {
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(pos => {
         const { latitude, longitude } = pos.coords;
-        this.http.get<any>(`https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`)
+        this.http.get<any>(`${this.apiUrl}/geocode/reverse?lat=${latitude}&lon=${longitude}`)
           .subscribe(data => {
             if (data && data.address) {
               // Extract city name

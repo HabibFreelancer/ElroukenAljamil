@@ -13,7 +13,8 @@ namespace ElroukenAljamil.Notification.Application.Commands.SendNotification
         public async Task<bool> Handle(SendNotificationCommand request, CancellationToken ct)
         {
             await _orchestrator.OrchestrateAsync(
-                request.RecipientId, request.Type, request.Language, request.TemplateData, ct);
+                request.RecipientId, request.Type, request.Language, request.TemplateData, ct,
+                request.RecipientEmailOverride);
             return true;
         }
     }

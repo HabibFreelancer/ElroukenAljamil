@@ -1,12 +1,13 @@
 import { Component, OnInit } from '@angular/core';
 import { RouterLink, Router } from '@angular/router';
 import { NgIf, NgFor, NgSwitch, NgSwitchCase } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { MenuService, Menu, Category } from '../../services/menu.service';
 
 @Component({
   selector: 'app-navbar',
   standalone: true,
-  imports: [RouterLink, NgIf, NgFor, NgSwitch, NgSwitchCase],
+  imports: [RouterLink, NgIf, NgFor, NgSwitch, NgSwitchCase, FormsModule],
   templateUrl: './navbar.component.html',
   styleUrl: './navbar.component.scss'
 })
@@ -15,6 +16,7 @@ export class NavbarComponent implements OnInit {
   menus: Menu[] = [];
   menuCategories: { [key: string]: Category[] } = {};
   menuColumns: { [key: string]: Category[][] } = {};
+  searchQuery = '';
 
   constructor(private menuService: MenuService, private router: Router) {}
 
@@ -40,6 +42,16 @@ export class NavbarComponent implements OnInit {
         });
       });
     });
+  }
+
+  search() {
+    const q = this.searchQuery.trim();
+    if (!q) return;
+    this.router.navigate(['/'], { queryParams: { q } });
+  }
+
+  onSearchKeydown(event: KeyboardEvent) {
+    if (event.key === 'Enter') this.search();
   }
 
   private splitIntoColumns(items: Category[], maxCols: number): Category[][] {

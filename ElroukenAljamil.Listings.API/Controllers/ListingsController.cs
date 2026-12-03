@@ -216,12 +216,24 @@ namespace ElroukenAljamil.Listings.API.Controllers
             _logger.LogInformation("Annonce {AnnonceId} créée par utilisateur {UserId} — {Title}",
                 annonce.Id, annonce.UserId, annonce.Title);
 
-            // Indexation Elasticsearch via RabbitMQ
+            // Indexation Elasticsearch + email via RabbitMQ
             var categoryName = category?.Name ?? "";
-            _ = _eventPublisher.PublishListingPublishedAsync(
+            var imageUrls = request.ExtraData != null
+                && request.ExtraData.TryGetValue("imageUrls", out var imgObj)
+                && imgObj is System.Text.Json.JsonElement imgEl
+                    ? imgEl.EnumerateArray().Select(e => e.GetString() ?? "").Where(s => s != "").ToList()
+                    : new List<string>();
+            var city = request.Location ?? "";
+            if (request.ExtraData != null && request.ExtraData.TryGetValue("city", out var cityObj))
+                city = cityObj?.ToString() ?? city;
+            var sellerName = request.ExtraData != null
+                && request.ExtraData.TryGetValue("sellerName", out var snObj)
+                    ? snObj?.ToString() ?? ""
+                    : "";
+            await _eventPublisher.PublishListingPublishedAsync(
                 annonce.Id, annonce.Title, annonce.Description, annonce.Price,
-                categoryName, string.Empty, Guid.TryParse(annonce.UserId, out var sid) ? sid : Guid.Empty,
-                annonce.Location, new List<string>(), ct);
+                categoryName, sellerName, Guid.TryParse(annonce.UserId, out var sid) ? sid : Guid.Empty,
+                city, imageUrls, CancellationToken.None);
 
             return Ok(new { id = annonce.Id, message = "Annonce déposée avec succès !" });
         }
@@ -269,9 +281,9 @@ namespace ElroukenAljamil.Listings.API.Controllers
 
             // Ré-indexation Elasticsearch via RabbitMQ
             var categoryName = annonce.Category?.Name ?? "";
-            _ = _eventPublisher.PublishListingUpdatedAsync(
+            await _eventPublisher.PublishListingUpdatedAsync(
                 annonce.Id, annonce.Title, annonce.Description, annonce.Price,
-                categoryName, annonce.Location, new List<string>(), ct);
+                categoryName, annonce.Location, new List<string>(), CancellationToken.None);
 
             return Ok(new { id = annonce.Id, message = "Annonce mise à jour avec succès." });
         }

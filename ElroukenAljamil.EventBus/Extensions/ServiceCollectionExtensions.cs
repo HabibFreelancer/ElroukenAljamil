@@ -32,7 +32,10 @@ namespace ElroukenAljamil.BuildingBlocks.EventBus.Extensions
                 // Enregistrement des consumers du service appelant
                 configureConsumers?.Invoke(busConfig);
 
-                busConfig.SetKebabCaseEndpointNameFormatter();
+                if (serviceName is not null)
+                    busConfig.SetEndpointNameFormatter(new KebabCaseEndpointNameFormatter(serviceName, false));
+                else
+                    busConfig.SetKebabCaseEndpointNameFormatter();
 
                 busConfig.UsingRabbitMq((context, rabbitConfig) =>
                 {

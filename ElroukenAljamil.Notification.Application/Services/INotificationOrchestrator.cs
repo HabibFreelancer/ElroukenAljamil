@@ -9,6 +9,7 @@ namespace ElroukenAljamil.Notification.Application.Services
             NotificationType type,
             string language,
             Dictionary<string, object> templateData,
-            CancellationToken ct = default);
+            CancellationToken ct = default,
+            string? recipientEmailOverride = null);
     }
 }

@@ -59,11 +59,8 @@ try
         });
     });
 
-    var rabbitMqCs = builder.Configuration.GetConnectionString("RabbitMQ");
-    var healthChecks = builder.Services.AddHealthChecks()
+    builder.Services.AddHealthChecks()
         .AddSqlServer(builder.Configuration.GetConnectionString("NotificationDb")!);
-    if (!string.IsNullOrWhiteSpace(rabbitMqCs))
-        healthChecks.AddRabbitMQ(rabbitMqCs, name: "rabbitmq");
 
     var app = builder.Build();
 

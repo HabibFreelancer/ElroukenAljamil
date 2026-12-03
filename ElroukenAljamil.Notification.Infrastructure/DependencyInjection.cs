@@ -8,6 +8,7 @@ using ElroukenAljamil.Notification.Infrastructure.Persistence.Repositories;
 using ElroukenAljamil.Notification.Infrastructure.Senders;
 using ElroukenAljamil.Notification.Infrastructure.Services;
 using ElroukenAljamil.Notification.Infrastructure.Templates;
+using ElroukenAljamil.Notification.Infrastructure.Templates.Seeds;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -64,12 +65,16 @@ namespace ElroukenAljamil.Notification.Infrastructure
             // SignalR avec Redis backplane
             services.AddSignalR().AddStackExchangeRedis(redisConn);
 
-            // MassTransit + RabbitMQ avec consumers Bug Tracker
+            // MassTransit + RabbitMQ avec consumers
             services.AddEventBus(configuration, consumers =>
             {
+                consumers.AddConsumer<ListingPublishedConsumer>();
                 consumers.AddConsumer<BugReportCreatedConsumer>();
                 consumers.AddConsumer<BugStatusChangedConsumer>();
-            });
+            }, serviceName: "notification");
+
+            // Seed templates si absents
+            services.AddHostedService<TemplateSeedService>();
 
             return services;
         }

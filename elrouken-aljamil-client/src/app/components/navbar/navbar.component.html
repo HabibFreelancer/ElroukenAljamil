@@ -3,7 +3,8 @@
     <div class="logo"><a routerLink="/">ElroukenAljamil</a></div>
     <button class="btn-post" routerLink="/deposer"><i class="fa-solid fa-plus"></i> Déposer une annonce</button>
     <div class="search-container">
-      <input type="text" placeholder="Rechercher sur ElroukenAljamil">
+      <input type="text" placeholder="Rechercher sur ElroukenAljamil" [(ngModel)]="searchQuery" (keydown)="onSearchKeydown($event)">
+      <button class="btn-search" (click)="search()" aria-label="Rechercher"><i class="fa-solid fa-magnifying-glass"></i></button>
     </div>
     <nav class="user-nav">
       <a routerLink="/recherches" class="nav-item"><i class="fa-regular fa-bell"></i><span>Mes recherches</span></a>
