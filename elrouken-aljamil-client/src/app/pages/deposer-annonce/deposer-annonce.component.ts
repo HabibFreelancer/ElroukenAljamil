@@ -325,28 +325,40 @@ export class DeposerAnnonceComponent implements OnInit {
   onSlotPhotoSelected(event: any) {
     const file = event.target.files[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (e: any) => {
+    this.readAndNormalizeImage(file, (dataUrl) => {
       while (this.photos.length <= this.activeSlot) {
         this.photos.push('');
       }
-      this.photos[this.activeSlot] = e.target.result;
+      this.photos[this.activeSlot] = dataUrl;
       this.photosError = false;
-    };
-    reader.readAsDataURL(file);
+    });
     event.target.value = '';
   }
 
   onPhotosSelected(event: any) {
     const files: FileList = event.target.files;
     for (let i = 0; i < files.length && this.photos.length < this.maxPhotos; i++) {
-      const reader = new FileReader();
-      reader.onload = (e: any) => {
-        this.photos.push(e.target.result);
-      };
-      reader.readAsDataURL(files[i]);
+      this.readAndNormalizeImage(files[i], (dataUrl) => {
+        this.photos.push(dataUrl);
+      });
     }
     event.target.value = '';
+  }
+
+  private readAndNormalizeImage(file: File, callback: (dataUrl: string) => void) {
+    const reader = new FileReader();
+    reader.onload = (e: any) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        canvas.getContext('2d')!.drawImage(img, 0, 0);
+        callback(canvas.toDataURL('image/jpeg', 0.92));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
   }
 
   removePhoto(index: number) {
@@ -1307,7 +1319,9 @@ export class DeposerAnnonceComponent implements OnInit {
       const blob = this.dataUrlToBlob(dataUrl);
       const fd = new FormData();
       fd.append('file', blob, 'photo.jpg');
-      return this.http.post<any>(`${this.apiUrl}/media/upload`, fd).toPromise();
+      return this.http.post<any>(`${this.apiUrl}/media/upload`, fd)
+        .toPromise()
+        .catch(() => null);
     });
     Promise.all(uploadPromises).then(results => {
       const mediaIds = results.filter((r: any) => r?.mediaId).map((r: any) => r.mediaId);
@@ -1316,7 +1330,7 @@ export class DeposerAnnonceComponent implements OnInit {
         next: () => this.onSubmitComplete(),
         error: () => this.onSubmitComplete()
       });
-    }).catch(() => this.onSubmitComplete());
+    });
   }
 
   private dataUrlToBlob(dataUrl: string): Blob {

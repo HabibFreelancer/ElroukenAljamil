@@ -23,7 +23,7 @@
   </div>
 
   <div class="listings-grid" *ngIf="!isSearching && searchResults.length > 0">
-    <article class="product-card" *ngFor="let item of searchResults">
+    <a class="product-card" *ngFor="let item of searchResults" [routerLink]="'/annonce/' + item.id">
       <div class="seller-info">
         <div class="seller-avatar">{{ item.sellerName ? item.sellerName.charAt(0) : '?' }}</div>
         <span class="seller-name">{{ item.sellerName || 'Vendeur' }}</span>
@@ -36,7 +36,7 @@
       <div class="product-img">
         <img *ngIf="item.thumbnailUrl" [src]="item.thumbnailUrl" [alt]="item.title" loading="lazy" />
         <div *ngIf="!item.thumbnailUrl" class="img-placeholder"><i class="fa-solid fa-image"></i></div>
-        <button class="btn-fav" aria-label="Ajouter aux favoris">
+        <button class="btn-fav" aria-label="Ajouter aux favoris" (click)="$event.preventDefault()">
           <i class="fa-regular fa-heart"></i>
         </button>
       </div>
@@ -46,7 +46,7 @@
         <p class="delivery"><i class="fa-solid fa-tag"></i> {{ item.category }}</p>
         <p class="meta"><i class="fa-solid fa-location-dot"></i> {{ item.city }}</p>
       </div>
-    </article>
+    </a>
   </div>
 
   <div class="search-empty" *ngIf="!isSearching && searchResults.length === 0">

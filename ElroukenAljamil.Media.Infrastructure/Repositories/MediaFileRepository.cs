@@ -80,7 +80,9 @@ namespace ElroukenAljamil.Media.Infrastructure.Repositories
 
         public async Task UpdateAsync(MediaFile entity, CancellationToken ct = default)
         {
-            _context.MediaFiles.Update(entity);
+            var entry = _context.Entry(entity);
+            if (entry.State == EntityState.Detached)
+                _context.MediaFiles.Update(entity);
             await _context.SaveChangesAsync(ct);
         }
 

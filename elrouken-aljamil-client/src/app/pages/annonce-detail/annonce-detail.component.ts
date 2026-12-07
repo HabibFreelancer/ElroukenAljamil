@@ -42,7 +42,11 @@ export class AnnonceDetailComponent implements OnInit {
 
   loadImages(id: number) {
     this.http.get<any[]>(`${this.mediaUrl}/listing/${id}`).subscribe({
-      next: (media) => { this.images = media.map(m => m.url).filter(Boolean); },
+      next: (media) => {
+        this.images = media
+          .map(m => m.urls?.medium || m.urls?.original)
+          .filter(Boolean);
+      },
       error: () => { this.images = []; }
     });
   }
