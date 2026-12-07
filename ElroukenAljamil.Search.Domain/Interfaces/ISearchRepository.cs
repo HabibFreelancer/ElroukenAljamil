@@ -10,7 +10,8 @@ namespace ElroukenAljamil.Search.Domain.Interfaces
     {
         Task IndexAsync(SearchableListingDocument document, CancellationToken ct = default);
         Task UpdateAsync(SearchableListingDocument document, CancellationToken ct = default);
-        Task DeleteAsync(Guid listingId, CancellationToken ct = default);
-        Task<bool> ExistsAsync(Guid listingId, CancellationToken ct = default);
+        Task DeleteAsync(int listingId, CancellationToken ct = default);
+        Task<bool> ExistsAsync(int listingId, CancellationToken ct = default);
+        Task<SearchableListingDocument?> GetByIdAsync(int listingId, CancellationToken ct = default);
     }
 }

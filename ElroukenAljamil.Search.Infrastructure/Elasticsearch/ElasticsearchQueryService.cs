@@ -52,7 +52,7 @@ namespace ElroukenAljamil.Search.Infrastructure.Elasticsearch
                     if (!string.IsNullOrEmpty(criteria.Category))
                     {
                         filter.Add(f => f.Term(t => t
-                            .Field(p => p.Category.Suffix("keyword"))
+                            .Field(p => p.Category)
                             .Value(criteria.Category)));
                     }
 
@@ -97,7 +97,7 @@ namespace ElroukenAljamil.Search.Infrastructure.Elasticsearch
 
                     // Toujours filtrer sur les annonces actives
                     filter.Add(f => f.Term(t => t
-                        .Field(p => p.Status.Suffix("keyword"))
+                        .Field(p => p.Status)
                         .Value("Active")));
 
                     b.Must(must.ToArray());
@@ -121,7 +121,12 @@ namespace ElroukenAljamil.Search.Infrastructure.Elasticsearch
 
             return new SearchResult
             {
-                Items = searchResponse.Documents.ToList(),
+                Items = searchResponse.Hits.Select(h =>
+                {
+                    var doc = h.Source;
+                    if (doc != null) doc.Id = int.TryParse(h.Id, out var id) ? id : 0;
+                    return doc;
+                }).Where(d => d != null).Cast<SearchableListingDocument>().ToList(),
                 TotalCount = searchResponse.Total,
                 Page = criteria.Page,
                 PageSize = criteria.PageSize,
@@ -179,7 +184,7 @@ namespace ElroukenAljamil.Search.Infrastructure.Elasticsearch
                              .Query(query)
                              .Fields(f => f.Field(p => p.Title).Field(p => p.Description)));
                      }
-                     return q.Term(t => t.Field(p => p.Status.Suffix("keyword")).Value("Active"));
+                     return q.Term(t => t.Field(p => p.Status).Value("Active"));
                  })
                  .Aggregations(a => a
                      .Terms("categories", t => t
@@ -218,7 +223,7 @@ namespace ElroukenAljamil.Search.Infrastructure.Elasticsearch
 
                      if (!string.IsNullOrEmpty(category))
                      {
-                         mustFilters.Add(f => f.Term(t => t.Field(p => p.Category.Suffix("keyword")).Value(category)));
+                         mustFilters.Add(f => f.Term(t => t.Field(p => p.Category).Value(category)));
                      }
 
                      return q.Bool(b => b.Filter(mustFilters.ToArray()));

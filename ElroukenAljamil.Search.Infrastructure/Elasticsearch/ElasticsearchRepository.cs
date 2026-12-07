@@ -59,7 +59,7 @@ namespace ElroukenAljamil.Search.Infrastructure.Elasticsearch
             _logger.LogDebug("Document {Id} mis à jour.", document.Id);
         }
 
-        public async Task DeleteAsync(Guid listingId, CancellationToken ct = default)
+        public async Task DeleteAsync(int listingId, CancellationToken ct = default)
         {
             var response = await _elasticClient.DeleteAsync<SearchableListingDocument>(listingId, d => d, ct);
 
@@ -74,10 +74,16 @@ namespace ElroukenAljamil.Search.Infrastructure.Elasticsearch
             _logger.LogDebug("Document {Id} supprimé de l'index.", listingId);
         }
 
-        public async Task<bool> ExistsAsync(Guid listingId, CancellationToken ct = default)
+        public async Task<bool> ExistsAsync(int listingId, CancellationToken ct = default)
         {
             var response = await _elasticClient.DocumentExistsAsync<SearchableListingDocument>(listingId, d => d, ct);
             return response.Exists;
+        }
+
+        public async Task<SearchableListingDocument?> GetByIdAsync(int listingId, CancellationToken ct = default)
+        {
+            var response = await _elasticClient.GetAsync<SearchableListingDocument>(listingId, ct: ct);
+            return response.Found ? response.Source : null;
         }
     }
 }

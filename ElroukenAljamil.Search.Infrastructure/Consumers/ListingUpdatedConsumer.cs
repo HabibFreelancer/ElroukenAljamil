@@ -1,4 +1,3 @@
-﻿using ElroukenAljamil.BuildingBlocks.EventBus.Events;
 using ElroukenAljamil.BuildingBlocks.EventBus.Events.Listings;
 using ElroukenAljamil.Search.Domain.Entities;
 using ElroukenAljamil.Search.Domain.Interfaces;
@@ -7,9 +6,6 @@ using Microsoft.Extensions.Logging;
 
 namespace ElroukenAljamil.Search.Infrastructure.Consumers
 {
-    /// <summary>
-    /// Met à jour le document dans l'index quand une annonce est modifiée.
-    /// </summary>
     public class ListingUpdatedConsumer : IConsumer<ListingUpdatedEvent>
     {
         private readonly ISearchRepository _searchRepository;
@@ -30,19 +26,19 @@ namespace ElroukenAljamil.Search.Infrastructure.Consumers
 
             var document = new SearchableListingDocument
             {
-                Id = message.ListingId,
-                Title = message.Title,
-                Description = message.Description,
-                Price = message.Price,
-                Currency = message.Currency,
-                Category = message.Category,
-                City = message.City,
-                Latitude = message.Latitude,
-                Longitude = message.Longitude,
-                ImageUrls = message.ImageUrls,
+                Id           = message.ListingId,
+                Title        = message.Title,
+                Description  = message.Description,
+                Price        = message.Price,
+                Currency     = message.Currency,
+                Category     = message.Category,
+                City         = message.City,
+                Latitude     = message.Latitude,
+                Longitude    = message.Longitude,
+                ImageUrls    = message.ImageUrls,
                 ThumbnailUrl = message.ImageUrls.FirstOrDefault(),
-                Status = "Active",
-                UpdatedAt = message.UpdatedAt
+                Status       = "Active",
+                UpdatedAt    = message.UpdatedAt
             };
 
             using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(60));

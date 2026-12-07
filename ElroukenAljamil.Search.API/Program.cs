@@ -74,8 +74,8 @@ try
     }
 
     app.UseResponseCaching();
-    app.UseDevAuthBypass(app.Environment);
     app.UseAuthentication();
+    app.UseDevAuthBypass(app.Environment);
     app.UseAuthorization();
     app.MapControllers();
     app.MapHealthChecks("/health", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions

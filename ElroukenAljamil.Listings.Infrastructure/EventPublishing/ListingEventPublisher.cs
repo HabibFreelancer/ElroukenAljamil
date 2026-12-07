@@ -19,10 +19,6 @@ namespace ElroukenAljamil.Listings.Infrastructure.EventPublishing
             _logger = logger;
         }
 
-        /// <summary>Convertit un int Id en Guid déterministe pour Elasticsearch.</summary>
-        public static Guid ToGuid(int id) =>
-            new Guid(id, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-
         public async Task PublishListingPublishedAsync(
             int listingId, string title, string description, decimal price, string category,
             string sellerName, Guid sellerId, string city, List<string> imageUrls,
@@ -33,7 +29,7 @@ namespace ElroukenAljamil.Listings.Infrastructure.EventPublishing
             {
                 await _eventBus.PublishAsync(new ListingPublishedEvent
                 {
-                    ListingId   = ToGuid(listingId),
+                    ListingId   = listingId,
                     Title       = title,
                     Description = description,
                     Price       = price,
@@ -63,7 +59,7 @@ namespace ElroukenAljamil.Listings.Infrastructure.EventPublishing
             {
                 await _eventBus.PublishAsync(new ListingUpdatedEvent
                 {
-                    ListingId   = ToGuid(listingId),
+                    ListingId   = listingId,
                     Title       = title,
                     Description = description,
                     Price       = price,
@@ -88,8 +84,8 @@ namespace ElroukenAljamil.Listings.Infrastructure.EventPublishing
             {
                 await _eventBus.PublishAsync(new ListingDeactivatedEvent
                 {
-                    ListingId      = listingId,
-                    DeactivatedAt  = DateTime.UtcNow
+                    ListingId     = listingId,
+                    DeactivatedAt = DateTime.UtcNow
                 }, ct);
                 _logger.LogInformation("Event ListingDeactivated publié avec succès pour annonce {ListingId}", listingId);
             }

@@ -1,4 +1,4 @@
-import { Component, OnInit, AfterViewChecked, ViewChild, ElementRef, ViewEncapsulation, HostListener } from '@angular/core';
+﻿import { Component, OnInit, AfterViewChecked, ViewChild, ElementRef, ViewEncapsulation, HostListener } from '@angular/core';
 import { NgIf, NgFor, NgStyle, NgClass, DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink, Router } from '@angular/router';
@@ -1271,69 +1271,72 @@ export class DeposerAnnonceComponent implements OnInit {
 
   submit() {
     this.submitting = true;
-
-    // For immobilier/location/colocation workflows:
-    // title comes from formData['description'] (text_counter in description step)
-    const resolvedTitle = this.isImmobilierCategory()
-      ? (this.formData['description'] || this.annonce.title || '').trim()
-      : this.annonce.title;
-
-    // condition lives in formData['condition'] for immobilier workflows
+    const resolvedTitle = this.isImmobilierCategory() ? (this.formData['description'] || this.annonce.title || '').trim() : this.annonce.title;
     const resolvedCondition = this.formData['condition'] || this.annonce.condition || '';
-
-    // price: colocation + location use monthlyRent, others use price field
-    const resolvedPrice = this.formData['monthlyRent']
-      || this.formData['price']
-      || this.annonce.price
-      || this.formData['salary']
-      || 0;
-
-    // phone / email: always prefer formData (workflow contact step)
+    const resolvedPrice = this.formData['monthlyRent'] || this.formData['price'] || this.annonce.price || this.formData['salary'] || 0;
     const resolvedPhone = (this.formData['phone'] || this.contactForm.phone || '').toString().replace(/\s/g, '');
     const resolvedEmail = this.formData['email'] || this.contactForm.email || '';
-    const resolvedHidePhone = this.formData['hidePhone'] === 'true'
-      || this.formData['hidePhone'] === true
-      || this.contactForm.hidePhone;
-
+    const resolvedHidePhone = this.formData['hidePhone'] === 'true' || this.formData['hidePhone'] === true || this.contactForm.hidePhone;
     const payload: any = {
       title:      resolvedTitle,
       categoryId: this.selectedCategoryId,
       adType:     this.annonce.adType || '',
-      description: this.formData['annonce_description']
-                  || this.annonce.description
-                  || this.formData['experienceDesc']
-                  || '',
+      description: this.formData['annonce_description'] || this.annonce.description || this.formData['experienceDesc'] || '',
       price:     resolvedPrice,
       condition: resolvedCondition,
       location:  this.formData['address'] || this.annonce.location || this.emploiForm.address || '',
       phone:     resolvedPhone,
       email:     resolvedEmail,
       hidePhone: resolvedHidePhone,
-      extraData: this.workflow ? this.formData : {
-        ...this.emploiForm,
-        contactPhone: this.contactForm.phone,
-        contactEmail: this.contactForm.email
-      }
+      extraData: this.workflow ? this.formData : { ...this.emploiForm, contactPhone: this.contactForm.phone, contactEmail: this.contactForm.email }
     };
-
     this.http.post<any>(`${this.apiUrl}/listings`, payload).subscribe({
       next: (res) => {
-        this.submittedAnnonceId = res.id;
-        this.submitting = false;
-        sessionStorage.removeItem('deposer_step');
-        sessionStorage.removeItem('deposer_data');
-        this.showFeedbackModal = true;
-        this.feedbackStep = 1;
+        const listingId = res.id;
+        this.submittedAnnonceId = listingId;
+        const validPhotos = this.photos.filter(p => p && p.startsWith('data:'));
+        if (validPhotos.length === 0) { this.onSubmitComplete(); return; }
+        this.uploadPhotosAndAssign(listingId, validPhotos);
       },
-      error: () => {
-        this.submitting = false;
-        alert('Une erreur est survenue. Veuillez rÃ©essayer.');
-      }
+      error: () => { this.submitting = false; alert('Une erreur est survenue. Veuillez reessayer.'); }
     });
   }
 
+  private uploadPhotosAndAssign(listingId: number, photos: string[]) {
+    const uploadPromises = photos.map(dataUrl => {
+      const blob = this.dataUrlToBlob(dataUrl);
+      const fd = new FormData();
+      fd.append('file', blob, 'photo.jpg');
+      return this.http.post<any>(`${this.apiUrl}/media/upload`, fd).toPromise();
+    });
+    Promise.all(uploadPromises).then(results => {
+      const mediaIds = results.filter((r: any) => r?.mediaId).map((r: any) => r.mediaId);
+      if (mediaIds.length === 0) { this.onSubmitComplete(); return; }
+      this.http.post(`${this.apiUrl}/media/assign`, { listingId, mediaIds }).subscribe({
+        next: () => this.onSubmitComplete(),
+        error: () => this.onSubmitComplete()
+      });
+    }).catch(() => this.onSubmitComplete());
+  }
+
+  private dataUrlToBlob(dataUrl: string): Blob {
+    const [header, data] = dataUrl.split(',');
+    const mime = header.match(/:(.*?);/)![1];
+    const binary = atob(data);
+    const array = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) array[i] = binary.charCodeAt(i);
+    return new Blob([array], { type: mime });
+  }
+
+  private onSubmitComplete() {
+    this.submitting = false;
+    sessionStorage.removeItem('deposer_step');
+    sessionStorage.removeItem('deposer_data');
+    this.showFeedbackModal = true;
+    this.feedbackStep = 1;
+  }
   selectFeedback(rating: string) { this.feedbackRating = rating; }
-  nextFeedback() { this.feedbackStep = 2; }
+  nextFeedback() { if (this.feedbackRating) this.feedbackStep = 2; }
   prevFeedback() { this.feedbackStep = 1; }
   closeFeedback() { this.showFeedbackModal = false; this.router.navigate(['/deposit-success']); }
   finishFeedback() {

@@ -109,16 +109,39 @@ namespace ElroukenAljamil.Media.Infrastructure.Services
                     await _minioClient.MakeBucketAsync(makeArgs, ct);
                     _logger.LogInformation("Bucket créé : {Bucket}", bucketName);
                 }
+
+                await ApplyPublicReadPolicyAsync(bucketName, ct);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                // Le bucket existe déjà (création concurrente) ou erreur transitoire — on vérifie une dernière fois
                 var existsArgs = new BucketExistsArgs().WithBucket(bucketName);
                 var exists = await _minioClient.BucketExistsAsync(existsArgs, ct);
                 if (!exists)
                     throw;
                 _logger.LogDebug("Bucket déjà existant (création concurrente ignorée) : {Bucket}", bucketName);
             }
+        }
+
+        private async Task ApplyPublicReadPolicyAsync(string bucketName, CancellationToken ct = default)
+        {
+            var policy = $$"""
+                {
+                    "Version": "2012-10-17",
+                    "Statement": [{
+                        "Effect": "Allow",
+                        "Principal": {"AWS": ["*"]},
+                        "Action": ["s3:GetObject"],
+                        "Resource": ["arn:aws:s3:::{{bucketName}}/*"]
+                    }]
+                }
+                """;
+
+            var policyArgs = new SetPolicyArgs()
+                .WithBucket(bucketName)
+                .WithPolicy(policy);
+
+            await _minioClient.SetPolicyAsync(policyArgs, ct);
+            _logger.LogInformation("Policy public-read appliquée sur le bucket : {Bucket}", bucketName);
         }
     }
 }

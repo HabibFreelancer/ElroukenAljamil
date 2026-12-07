@@ -25,8 +25,13 @@
   <div class="listings-grid" *ngIf="!isSearching && searchResults.length > 0">
     <article class="product-card" *ngFor="let item of searchResults">
       <div class="seller-info">
-        <div class="seller-avatar">{{ item.sellerName.charAt(0) }}</div>
-        <span class="seller-name">{{ item.sellerName }}</span>
+        <div class="seller-avatar">{{ item.sellerName ? item.sellerName.charAt(0) : '?' }}</div>
+        <span class="seller-name">{{ item.sellerName || 'Vendeur' }}</span>
+        <div class="seller-rating">
+          <i class="fa-solid fa-star"></i>
+          <span>4.5</span>
+          <span class="rating-count">(0)</span>
+        </div>
       </div>
       <div class="product-img">
         <img *ngIf="item.thumbnailUrl" [src]="item.thumbnailUrl" [alt]="item.title" loading="lazy" />
@@ -38,8 +43,8 @@
       <div class="product-info">
         <h4>{{ item.title }}</h4>
         <p class="price">{{ item.price | number:'1.0-0' }} {{ item.currency }}</p>
+        <p class="delivery"><i class="fa-solid fa-tag"></i> {{ item.category }}</p>
         <p class="meta"><i class="fa-solid fa-location-dot"></i> {{ item.city }}</p>
-        <p class="meta category-tag">{{ item.category }}</p>
       </div>
     </article>
   </div>

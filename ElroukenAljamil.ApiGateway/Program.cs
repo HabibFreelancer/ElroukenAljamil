@@ -112,6 +112,9 @@ try
     if (app.Environment.IsDevelopment())
         app.UseMiddleware<DevAdminTokenMiddleware>();
 
+    app.UseAuthentication();
+    app.UseAuthorization();
+
     if (app.Environment.IsDevelopment())
     {
         app.UseSwagger();

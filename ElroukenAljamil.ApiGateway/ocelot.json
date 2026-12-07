@@ -607,60 +607,26 @@
             "UpstreamHttpMethod": [ "GET" ],
             "DownstreamPathTemplate": "/api/search",
             "DownstreamScheme": "http",
-            "DownstreamHostAndPorts": [
-                {
-                    "Host": "localhost",
-                    "Port": 5005
-                }
-            ],
-            "FileCacheOptions": {
-                "TtlSeconds": 30,
-                "Region": "search-results"
-            },
-            "RateLimitOptions": {
-                "EnableRateLimiting": true,
-                "Period": "1m",
-                "PeriodTimespan": 60,
-                "Limit": 60
-            }
+            "DownstreamHostAndPorts": [ { "Host": "localhost", "Port": 5005 } ],
+            "FileCacheOptions": { "TtlSeconds": 30, "Region": "search-results" },
+            "RateLimitOptions": { "EnableRateLimiting": true, "Period": "1m", "PeriodTimespan": 60, "Limit": 60 }
         },
         {
             "UpstreamPathTemplate": "/api/search/suggest",
             "UpstreamHttpMethod": [ "GET" ],
             "DownstreamPathTemplate": "/api/search/suggest",
             "DownstreamScheme": "http",
-            "DownstreamHostAndPorts": [
-                {
-                    "Host": "localhost",
-                    "Port": 5005
-                }
-            ],
-            "FileCacheOptions": {
-                "TtlSeconds": 60,
-                "Region": "search-suggest"
-            },
-            "RateLimitOptions": {
-                "EnableRateLimiting": true,
-                "Period": "1m",
-                "PeriodTimespan": 60,
-                "Limit": 100
-            }
+            "DownstreamHostAndPorts": [ { "Host": "localhost", "Port": 5005 } ],
+            "FileCacheOptions": { "TtlSeconds": 60, "Region": "search-suggest" },
+            "RateLimitOptions": { "EnableRateLimiting": true, "Period": "1m", "PeriodTimespan": 60, "Limit": 100 }
         },
         {
             "UpstreamPathTemplate": "/api/search/facets",
             "UpstreamHttpMethod": [ "GET" ],
             "DownstreamPathTemplate": "/api/search/facets",
             "DownstreamScheme": "http",
-            "DownstreamHostAndPorts": [
-                {
-                    "Host": "localhost",
-                    "Port": 5005
-                }
-            ],
-            "FileCacheOptions": {
-                "TtlSeconds": 120,
-                "Region": "search-facets"
-            }
+            "DownstreamHostAndPorts": [ { "Host": "localhost", "Port": 5005 } ],
+            "FileCacheOptions": { "TtlSeconds": 120, "Region": "search-facets" }
         },
         {
             "UpstreamPathTemplate": "/api/search/admin/{everything}",

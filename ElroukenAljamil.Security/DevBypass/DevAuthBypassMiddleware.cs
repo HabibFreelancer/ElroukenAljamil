@@ -35,18 +35,22 @@ namespace ElroukenAljamil.BuildingBlocks.Security.DevBypass
 
         public async Task InvokeAsync(HttpContext context)
         {
-            var claims = new[]
+            if (!context.User.Identity?.IsAuthenticated ?? true)
             {
-                new Claim(ClaimTypes.NameIdentifier, _options.UserId),
-                new Claim(ClaimTypes.Email,           _options.Email),
-                new Claim(ClaimTypes.Name,            _options.UserName),
-                new Claim(ClaimTypes.GivenName,       _options.FirstName),
-                new Claim(ClaimTypes.Surname,         _options.LastName),
-                new Claim(ClaimTypes.Role,            _options.Role),
-                new Claim("full_name", $"{_options.FirstName} {_options.LastName}")
-            };
+                var claims = new[]
+                {
+                    new Claim(ClaimTypes.NameIdentifier, _options.UserId),
+                    new Claim(ClaimTypes.Email,           _options.Email),
+                    new Claim(ClaimTypes.Name,            _options.UserName),
+                    new Claim(ClaimTypes.GivenName,       _options.FirstName),
+                    new Claim(ClaimTypes.Surname,         _options.LastName),
+                    new Claim(ClaimTypes.Role,            _options.Role),
+                    new Claim("full_name", $"{_options.FirstName} {_options.LastName}")
+                };
 
-            context.User = new ClaimsPrincipal(new ClaimsIdentity(claims, "DevBypass"));
+                context.User = new ClaimsPrincipal(new ClaimsIdentity(claims, "DevBypass"));
+            }
+
             await _next(context);
         }
     }

@@ -1,6 +1,3 @@
-﻿using ElroukenAljamil.BuildingBlocks.Common;
-using ElroukenAljamil.BuildingBlocks.Common.Domain;
-
 namespace ElroukenAljamil.Search.Domain.Entities
 {
     /// <summary>
@@ -8,8 +5,10 @@ namespace ElroukenAljamil.Search.Domain.Entities
     /// Ce n'est pas un agrégat au sens DDD classique — c'est une projection
     /// dénormalisée optimisée pour la recherche.
     /// </summary>
-    public class SearchableListingDocument : BaseEntity
+    public class SearchableListingDocument
     {
+        public int Id { get; set; }
+        public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public string Title { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
         public decimal Price { get; set; }

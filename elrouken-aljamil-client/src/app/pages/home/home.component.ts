@@ -1,10 +1,10 @@
 import { Component, OnInit } from '@angular/core';
 import { RouterLink, ActivatedRoute } from '@angular/router';
 import { NgFor, NgIf, DecimalPipe } from '@angular/common';
-import { HttpClient, HttpClientModule } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 
 interface SearchItem {
-  id: string;
+  id: number;
   title: string;
   description: string;
   price: number;
@@ -18,7 +18,7 @@ interface SearchItem {
 
 @Component({
   selector: 'app-home',
-  imports: [RouterLink, NgFor, NgIf, DecimalPipe, HttpClientModule],
+  imports: [RouterLink, NgFor, NgIf, DecimalPipe],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss'
 })

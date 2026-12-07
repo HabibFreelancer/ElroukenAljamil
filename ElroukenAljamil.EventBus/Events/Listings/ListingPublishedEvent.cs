@@ -8,7 +8,7 @@ namespace ElroukenAljamil.BuildingBlocks.EventBus.Events.Listings
 {
     public record ListingPublishedEvent : IntegrationEvent
     {
-        public Guid ListingId { get; init; }
+        public int ListingId { get; init; }
         public string Title { get; init; } = string.Empty;
         public string Description { get; init; } = string.Empty;
         public decimal Price { get; init; }
@@ -25,7 +25,7 @@ namespace ElroukenAljamil.BuildingBlocks.EventBus.Events.Listings
 
     public record ListingUpdatedEvent : IntegrationEvent
     {
-        public Guid ListingId { get; init; }
+        public int ListingId { get; init; }
         public string Title { get; init; } = string.Empty;
         public string Description { get; init; } = string.Empty;
         public decimal Price { get; init; }
@@ -48,14 +48,14 @@ namespace ElroukenAljamil.BuildingBlocks.EventBus.Events.Listings
 
     public record ListingExpiringSoonEvent : IntegrationEvent
     {
-        public Guid ListingId { get; init; }
+        public int ListingId { get; init; }
         public Guid SellerId { get; init; }
         public string Title { get; init; } = string.Empty;
         public DateTime ExpiresAt { get; init; }
     }
     public record ListingCreatedIntegrationEvent : IntegrationEvent
     {
-        public Guid ListingId { get; init; }
+        public int ListingId { get; init; }
         public string Title { get; init; } = string.Empty;
         public string Description { get; init; } = string.Empty;
         public decimal Price { get; init; }
