@@ -9,9 +9,20 @@
   <div class="detail-layout">
     <!-- Left: main content -->
     <div class="detail-main">
-      <!-- Image placeholder -->
+      <!-- Images -->
       <div class="detail-image">
-        <img [src]="'https://placehold.co/700x400/f0f0f0/666?text=' + getEncodedTitle()" alt="Photo" />
+        <ng-container *ngIf="images.length > 0">
+          <img [src]="images[activeImage]" [alt]="annonce.title" />
+          <div class="image-thumbs" *ngIf="images.length > 1">
+            <img *ngFor="let img of images; let i = index"
+                 [src]="img" [alt]="annonce.title"
+                 [class.active]="i === activeImage"
+                 (click)="activeImage = i" />
+          </div>
+        </ng-container>
+        <div class="img-placeholder" *ngIf="images.length === 0">
+          <i class="fa-solid fa-image"></i>
+        </div>
       </div>
 
       <!-- Title + Price -->

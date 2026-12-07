@@ -14,10 +14,14 @@ import { AuthService } from '../../services/auth.service';
 })
 export class AnnonceDetailComponent implements OnInit {
   annonce: any = null;
+  images: string[] = [];
+  activeImage = 0;
   isFavorited = false;
   messageText = '';
   messageSent = false;
-  private apiUrl = 'http://localhost:5000/api/annonces';
+  private apiUrl = 'http://localhost:5000/api/listings';
+  private mediaUrl = 'http://localhost:5000/api/media';
+  private convUrl = 'http://localhost:5000/api/conversations';
 
   constructor(private http: HttpClient, private route: ActivatedRoute, private authService: AuthService) {}
 
@@ -30,7 +34,17 @@ export class AnnonceDetailComponent implements OnInit {
   }
 
   loadAnnonce(id: number) {
-    this.http.get<any>(`${this.apiUrl}/${id}`).subscribe(data => this.annonce = data);
+    this.http.get<any>(`${this.apiUrl}/${id}`).subscribe(data => {
+      this.annonce = data;
+      this.loadImages(id);
+    });
+  }
+
+  loadImages(id: number) {
+    this.http.get<any[]>(`${this.mediaUrl}/listing/${id}`).subscribe({
+      next: (media) => { this.images = media.map(m => m.url).filter(Boolean); },
+      error: () => { this.images = []; }
+    });
   }
 
   trackView(id: number) {
@@ -51,9 +65,9 @@ export class AnnonceDetailComponent implements OnInit {
   sendMessage() {
     if (!this.messageText.trim() || !this.annonce) return;
     const user = this.authService.getUser();
-    this.http.post(`${this.apiUrl}/${this.annonce.id}/message`, {
+    this.http.post(this.convUrl, {
+      listingId: this.annonce.id,
       senderId: user?.userId || 'anonymous',
-      senderEmail: user?.email || '',
       content: this.messageText
     }).subscribe(() => {
       this.messageSent = true;

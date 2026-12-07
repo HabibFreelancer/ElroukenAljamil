@@ -11,6 +11,7 @@ import { CategoryManagementComponent } from './pages/admin/category-management/c
 import { AdtypeManagementComponent } from './pages/admin/adtype-management/adtype-management.component';
 import { WorkflowManagementComponent } from './pages/admin/workflow-management/workflow-management.component';
 import { FeedbackManagementComponent } from './pages/admin/feedback-management/feedback-management.component';
+import { CategoryListingsComponent } from './pages/category-listings/category-listings.component';
 
 export const routes: Routes = [
   { path: '', component: HomeComponent },
@@ -19,6 +20,7 @@ export const routes: Routes = [
   { path: 'mes-annonces', component: MyAnnoncesComponent },
   { path: 'annonce/:id', component: AnnonceDetailComponent },
   { path: 'auth', component: AuthComponent },
+  { path: 'login', component: AuthComponent },
   {
     path: 'admin',
     component: AdminComponent,
@@ -31,4 +33,8 @@ export const routes: Routes = [
       { path: 'feedbacks', component: FeedbackManagementComponent },
     ]
   },
+  // Routes catégories menu navbar (1, 2 ou 3 segments)
+  { path: ':menu', component: CategoryListingsComponent },
+  { path: ':menu/:category', component: CategoryListingsComponent },
+  { path: ':menu/:category/:sub', component: CategoryListingsComponent },
 ];

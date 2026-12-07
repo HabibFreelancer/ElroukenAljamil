@@ -1,0 +1,54 @@
+<div class="category-page">
+  <div class="category-header">
+    <nav class="breadcrumb-nav" aria-label="Fil d'Ariane">
+      <a routerLink="/">Accueil</a>
+      <span *ngFor="let crumb of breadcrumb.split(' › '); let last = last">
+        <span class="sep">›</span>
+        <span [class.current]="last">{{ crumb }}</span>
+      </span>
+    </nav>
+    <h1>{{ breadcrumb }}</h1>
+    <p class="result-count" *ngIf="!isLoading">{{ total }} annonce{{ total > 1 ? 's' : '' }}</p>
+  </div>
+
+  <div class="loading" *ngIf="isLoading">
+    <i class="fa-solid fa-spinner fa-spin"></i> Chargement...
+  </div>
+
+  <div class="listings-grid" *ngIf="!isLoading && results.length > 0">
+    <article class="product-card" *ngFor="let item of results">
+      <div class="seller-info">
+        <div class="seller-avatar">{{ item.sellerName ? item.sellerName.charAt(0) : '?' }}</div>
+        <span class="seller-name">{{ item.sellerName || 'Vendeur' }}</span>
+        <div class="seller-rating">
+          <i class="fa-solid fa-star"></i>
+          <span>4.5</span>
+        </div>
+      </div>
+      <a [routerLink]="'/annonce/' + item.id" class="product-img">
+        <img *ngIf="item.thumbnailUrl" [src]="item.thumbnailUrl" [alt]="item.title" loading="lazy" />
+        <div *ngIf="!item.thumbnailUrl" class="img-placeholder"><i class="fa-solid fa-image"></i></div>
+        <button class="btn-fav" aria-label="Ajouter aux favoris" (click)="$event.preventDefault()">
+          <i class="fa-regular fa-heart"></i>
+        </button>
+      </a>
+      <div class="product-info">
+        <h4>{{ item.title }}</h4>
+        <p class="price">{{ item.price | number:'1.0-0' }} {{ item.currency }}</p>
+        <p class="meta"><i class="fa-solid fa-location-dot"></i> {{ item.city }}</p>
+      </div>
+    </article>
+  </div>
+
+  <div class="empty-state" *ngIf="!isLoading && results.length === 0">
+    <i class="fa-solid fa-magnifying-glass"></i>
+    <p>Aucune annonce dans cette catégorie pour le moment.</p>
+    <a routerLink="/deposer" class="btn-deposer">Déposer la première annonce</a>
+  </div>
+
+  <div class="pagination" *ngIf="totalPages > 1">
+    <button (click)="goPage(page - 1)" [disabled]="page <= 1">‹</button>
+    <span>Page {{ page }} / {{ totalPages }}</span>
+    <button (click)="goPage(page + 1)" [disabled]="page >= totalPages">›</button>
+  </div>
+</div>
