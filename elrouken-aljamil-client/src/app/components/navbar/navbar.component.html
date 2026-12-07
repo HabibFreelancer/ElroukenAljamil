@@ -1,19 +1,76 @@
 <div class="header-wrapper">
-  <header class="main-header container">
-    <div class="logo"><a routerLink="/">ElroukenAljamil</a></div>
-    <button class="btn-post" routerLink="/deposer"><i class="fa-solid fa-plus"></i> Déposer une annonce</button>
-    <div class="search-container">
-      <input type="text" placeholder="Rechercher sur ElroukenAljamil" [(ngModel)]="searchQuery" (keydown)="onSearchKeydown($event)">
-      <button class="btn-search" (click)="search()" aria-label="Rechercher"><i class="fa-solid fa-magnifying-glass"></i></button>
+  <header class="site-header">
+    <div class="header-container">
+
+      <!-- Ligne 1 : Logo + Bouton + Recherche + Actions -->
+      <div class="header-top">
+
+        <div class="header-left">
+          <a routerLink="/" class="brand-logo" aria-label="Accueil">ElroukenAljamil</a>
+          <a routerLink="/deposer" class="btn-post-ad">
+            <span class="plus-icon" aria-hidden="true">+</span>
+            <span>Déposer une annonce</span>
+          </a>
+        </div>
+
+        <div class="search-box">
+          <input type="text" placeholder="Rechercher sur ElroukenAljamil"
+                 [(ngModel)]="searchQuery"
+                 (keydown)="onSearchKeydown($event)"
+                 aria-label="Rechercher sur ElroukenAljamil" />
+          <button type="button" class="search-btn" (click)="search()" aria-label="Lancer la recherche">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </button>
+        </div>
+
+        <nav class="header-actions" aria-label="Actions utilisateur">
+          <a routerLink="/recherches" class="nav-action">
+            <span class="icon-wrapper">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+              </svg>
+            </span>
+            <span>Mes recherches</span>
+          </a>
+
+          <a routerLink="/favoris" class="nav-action">
+            <span class="icon-wrapper">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+              </svg>
+            </span>
+            <span>Favoris</span>
+          </a>
+
+          <a routerLink="/messages" class="nav-action">
+            <span class="icon-wrapper">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+              </svg>
+            </span>
+            <span>Messages</span>
+          </a>
+
+          <a routerLink="/login" class="nav-action">
+            <span class="icon-wrapper">
+              <span class="user-avatar" aria-hidden="true">U</span>
+            </span>
+            <span>Se connecter</span>
+          </a>
+        </nav>
+      </div>
     </div>
-    <nav class="user-nav">
-      <a routerLink="/recherches" class="nav-item"><i class="fa-regular fa-bell"></i><span>Mes recherches</span></a>
-      <a routerLink="/favoris" class="nav-item"><i class="fa-regular fa-heart"></i><span>Favoris</span></a>
-      <a routerLink="/messages" class="nav-item"><i class="fa-regular fa-envelope"></i><span>Messages</span></a>
-      <a routerLink="/login" class="nav-item"><i class="fa-regular fa-user"></i><span>Se connecter</span></a>
-    </nav>
   </header>
 
+  <!-- Menu catégories (inchangé) -->
   <nav class="category-nav-wrapper" (mouseleave)="activePanel = null">
     <div class="container">
       <ul class="cat-list">
@@ -23,8 +80,6 @@
             <div class="panel-inner container">
               <div class="panel-sidebar">
                 <h4><i [class]="menu.icon"></i> {{ menu.name }}</h4>
-
-                <!-- Action cards statiques par menu -->
                 <ng-container [ngSwitch]="menu.slug">
                   <ng-container *ngSwitchCase="'immobilier'">
                     <div class="action-card"><i class="fa-solid fa-calculator"></i><span>Estimer votre bien</span></div>
