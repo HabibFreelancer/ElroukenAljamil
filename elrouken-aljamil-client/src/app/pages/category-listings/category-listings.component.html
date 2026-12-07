@@ -2,7 +2,7 @@
   <div class="category-header">
     <nav class="breadcrumb-nav" aria-label="Fil d'Ariane">
       <a routerLink="/">Accueil</a>
-      <span *ngFor="let crumb of breadcrumb.split(' › '); let last = last">
+      <span *ngFor="let crumb of breadcrumbParts; let last = last">
         <span class="sep">›</span>
         <span [class.current]="last">{{ crumb }}</span>
       </span>
