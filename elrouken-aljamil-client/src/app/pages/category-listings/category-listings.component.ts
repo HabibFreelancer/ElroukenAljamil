@@ -3,7 +3,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { NgFor, NgIf, DecimalPipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { MenuService, Category } from '../../services/menu.service';
-import { forkJoin } from 'rxjs';
+import { switchMap, of } from 'rxjs';
 
 interface SearchItem {
   id: number;
@@ -49,80 +49,76 @@ export class CategoryListingsComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.route.params.subscribe(params => {
-      this.menuSlug = params['menu'] || '';
-      this.categorySlug = params['category'] || '';
-      this.subSlug = params['sub'] || '';
-      this.page = 1;
-      this.resolveAndLoad();
+    this.route.params.pipe(
+      switchMap(params => {
+        this.menuSlug = params['menu'] || '';
+        this.categorySlug = params['category'] || '';
+        this.subSlug = params['sub'] || '';
+        this.page = 1;
+        this.results = [];
+        return this.menuService.getMenus();
+      }),
+      switchMap(menus => {
+        const menu = menus.find((m: any) => m.slug === this.menuSlug);
+        if (!menu) return of({ menu: null, categories: [] as Category[] });
+        return this.menuService.getCategoriesByMenu(menu.id).pipe(
+          switchMap(cats => of({ menu, categories: cats }))
+        );
+      })
+    ).subscribe(({ menu, categories }) => {
+      this.resolveParams(menu, categories);
+      this.load();
     });
   }
 
-  private resolveAndLoad() {
-    // Charger tous les menus pour trouver le bon menuId
-    this.menuService.getMenus().subscribe(menus => {
-      const menu = menus.find(m => m.slug === this.menuSlug);
-      if (!menu) {
-        // Menu inconnu : recherche textuelle brute
-        this.searchCategory = '';
-        this.searchQuery = this.categorySlug || this.menuSlug;
-        this.breadcrumbParts = [this.menuSlug, this.categorySlug].filter(Boolean).map(s => s.replace(/-/g, ' '));
-        this.load();
-        return;
+  private resolveParams(menu: any, categories: Category[]) {
+    if (!menu) {
+      this.searchCategory = '';
+      this.searchQuery = this.categorySlug || this.menuSlug;
+      this.breadcrumbParts = [this.menuSlug, this.categorySlug].filter(Boolean).map(s => s.replace(/-/g, ' '));
+      return;
+    }
+
+    if (!this.categorySlug) {
+      this.searchCategory = '';
+      this.searchQuery = '';
+      this.breadcrumbParts = [menu.name];
+      return;
+    }
+
+    if (this.subSlug) {
+      const composedSlug = `${this.categorySlug}/${this.subSlug}`;
+      // Priorité au slug composé (ex: "location/appartement") pour éviter
+      // de matcher "appartement" sous Ventes au lieu de Locations
+      const matched = categories.find(c => c.slug === composedSlug)
+        ?? categories.find(c => c.slug === this.subSlug && c.parentCategoryId != null &&
+            categories.find(p => p.id === c.parentCategoryId)?.slug === this.categorySlug);
+      const parent = matched?.parentCategoryId
+        ? categories.find(c => c.id === matched.parentCategoryId)
+        : categories.find(c => c.slug === this.categorySlug);
+      this.searchCategory = parent?.name || this.categorySlug.replace(/-/g, ' ');
+      this.searchQuery = matched?.name || this.subSlug.replace(/-/g, ' ');
+      this.breadcrumbParts = [menu.name, parent?.name || this.categorySlug, matched?.name || this.subSlug].filter(Boolean);
+      return;
+    }
+
+    const matched = categories.find(c => c.slug === this.categorySlug);
+    if (matched) {
+      if (matched.parentCategoryId) {
+        const parent = categories.find(c => c.id === matched.parentCategoryId);
+        this.searchCategory = parent?.name || matched.name;
+        this.searchQuery = matched.name;
+        this.breadcrumbParts = [menu.name, parent?.name || '', matched.name].filter(Boolean);
+      } else {
+        this.searchCategory = matched.name;
+        this.searchQuery = '';
+        this.breadcrumbParts = [menu.name, matched.name];
       }
-
-      this.menuService.getCategoriesByMenu(menu.id).subscribe(categories => {
-        const roots = categories.filter(c => !c.parentCategoryId);
-        roots.forEach(r => r.subCategories = categories.filter(c => c.parentCategoryId === r.id));
-
-        if (!this.categorySlug) {
-          // Clic sur le menu parent (ex: "immobilier") → affiche tout
-          this.searchCategory = '';
-          this.searchQuery = '';
-          this.breadcrumbParts = [menu.name];
-        } else {
-          const allCats = categories;
-
-          if (this.subSlug) {
-            // Route /:menu/:category/:sub → ex: /immobilier/location/appartement
-            // Chercher la sous-catégorie dont le slug = category/sub ou sub seul
-            const composedSlug = `${this.categorySlug}/${this.subSlug}`;
-            const matched = allCats.find(c => c.slug === composedSlug || c.slug === this.subSlug);
-            const parent = matched?.parentCategoryId
-              ? allCats.find(c => c.id === matched.parentCategoryId)
-              : allCats.find(c => c.slug === this.categorySlug);
-
-            this.searchCategory = parent?.name || this.categorySlug.replace(/-/g, ' ');
-            this.searchQuery = matched?.name || this.subSlug.replace(/-/g, ' ');
-            this.breadcrumbParts = [menu.name, parent?.name || this.categorySlug, matched?.name || this.subSlug].filter(Boolean);
-          } else {
-            // Route /:menu/:category → ex: /immobilier/ventes ou /immobilier/location
-            const matched = allCats.find(c => c.slug === this.categorySlug);
-
-            if (matched) {
-              if (matched.parentCategoryId) {
-                // Sous-catégorie directe (ex: appartement sous ventes)
-                const parent = allCats.find(c => c.id === matched.parentCategoryId);
-                this.searchCategory = parent?.name || matched.name;
-                this.searchQuery = matched.name;
-                this.breadcrumbParts = [menu.name, parent?.name || '', matched.name].filter(Boolean);
-              } else {
-                // Catégorie racine (ex: "Ventes immobilières", "Locations")
-                this.searchCategory = matched.name;
-                this.searchQuery = '';
-                this.breadcrumbParts = [menu.name, matched.name];
-              }
-            } else {
-              this.searchCategory = '';
-              this.searchQuery = this.categorySlug.replace(/-/g, ' ');
-              this.breadcrumbParts = [menu.name, this.categorySlug.replace(/-/g, ' ')];
-            }
-          }
-        }
-
-        this.load();
-      });
-    });
+    } else {
+      this.searchCategory = '';
+      this.searchQuery = this.categorySlug.replace(/-/g, ' ');
+      this.breadcrumbParts = [menu.name, this.categorySlug.replace(/-/g, ' ')];
+    }
   }
 
   load() {

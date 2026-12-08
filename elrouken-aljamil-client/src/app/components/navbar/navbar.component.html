@@ -118,11 +118,11 @@
               <div class="panel-columns">
                 <div class="panel-column" *ngFor="let column of menuColumns[menu.slug]">
                   <ng-container *ngFor="let cat of column">
-                    <a *ngIf="cat.isLink" class="sec-title" [routerLink]="'/' + menu.slug + '/' + cat.slug">{{ cat.name }}</a>
+                    <a *ngIf="cat.isLink" class="sec-title" [routerLink]="['/', menu.slug].concat(cat.slug.split('/'))">{{ cat.name }}</a>
                     <span *ngIf="!cat.isLink" class="sec-title">{{ cat.name }}</span>
                     <ul *ngIf="cat.subCategories?.length">
                       <li *ngFor="let sub of cat.subCategories">
-                        <a [routerLink]="'/' + menu.slug + '/' + sub.slug">{{ sub.name }}</a>
+                        <a [routerLink]="['/', menu.slug].concat(sub.slug.split('/'))">{{ sub.name }}</a>
                       </li>
                     </ul>
                   </ng-container>

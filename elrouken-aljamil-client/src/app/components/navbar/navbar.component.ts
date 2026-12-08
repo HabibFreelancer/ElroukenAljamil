@@ -39,6 +39,9 @@ export class NavbarComponent implements OnInit {
           });
           this.menuCategories[menu.slug] = rootCategories;
           this.menuColumns[menu.slug] = this.splitIntoColumns(rootCategories, 3);
+          rootCategories.forEach(cat => {
+            cat.subCategories = (cat.subCategories || []).filter(s => s.isLink);
+          });
         });
       });
     });
