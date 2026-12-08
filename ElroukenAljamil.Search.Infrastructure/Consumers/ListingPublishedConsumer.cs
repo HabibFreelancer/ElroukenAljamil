@@ -41,6 +41,7 @@ namespace ElroukenAljamil.Search.Infrastructure.Consumers
                 Price        = message.Price,
                 Currency     = message.Currency,
                 Category     = message.Category,
+                Condition    = message.Condition,
                 City         = message.City,
                 Latitude     = message.Latitude,
                 Longitude    = message.Longitude,

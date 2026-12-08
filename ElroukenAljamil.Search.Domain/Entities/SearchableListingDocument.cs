@@ -14,6 +14,7 @@ namespace ElroukenAljamil.Search.Domain.Entities
         public decimal Price { get; set; }
         public string Currency { get; set; } = "EUR";
         public string Category { get; set; } = string.Empty;
+        public string Condition { get; set; } = string.Empty;
         public string City { get; set; } = string.Empty;
         public double? Latitude { get; set; }
         public double? Longitude { get; set; }

@@ -36,6 +36,7 @@ namespace ElroukenAljamil.Search.API.Controllers
         public async Task<IActionResult> Search(
             [FromQuery] string? query,
             [FromQuery] string? category,
+            [FromQuery] string? condition,
             [FromQuery] string? city,
             [FromQuery] decimal? minPrice,
             [FromQuery] decimal? maxPrice,
@@ -52,6 +53,7 @@ namespace ElroukenAljamil.Search.API.Controllers
             {
                 Query = query,
                 Category = category,
+                Condition = condition,
                 City = city,
                 MinPrice = minPrice,
                 MaxPrice = maxPrice,

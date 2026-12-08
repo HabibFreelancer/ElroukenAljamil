@@ -41,6 +41,7 @@ export class CategoryListingsComponent implements OnInit {
   // Paramètres résolus pour la recherche
   private searchCategory = '';
   private searchQuery = '';
+  private searchCondition = '';
 
   constructor(
     private route: ActivatedRoute,
@@ -56,6 +57,7 @@ export class CategoryListingsComponent implements OnInit {
         this.subSlug = params['sub'] || '';
         this.page = 1;
         this.results = [];
+        this.searchCondition = '';
         return this.menuService.getMenus();
       }),
       switchMap(menus => {
@@ -71,7 +73,26 @@ export class CategoryListingsComponent implements OnInit {
     });
   }
 
+  // Mapping slug navbar → paramètres ES pour les catégories sans équivalent direct
+  private readonly slugMapping: { [slug: string]: { category: string; query?: string; condition?: string } } = {
+    'neuf':             { category: 'Ventes immobilières', condition: 'neuf' },
+    'neuf/appartement': { category: 'Ventes immobilières', condition: 'neuf', query: 'Appartement' },
+    'neuf/maison':      { category: 'Ventes immobilières', condition: 'neuf', query: 'Maison' },
+  };
+
   private resolveParams(menu: any, categories: Category[]) {
+    // Vérifier d'abord le mapping explicite (slugs sans équivalent direct dans ES)
+    const fullSlug = [this.categorySlug, this.subSlug].filter(Boolean).join('/');
+    const mapped = this.slugMapping[fullSlug] ?? this.slugMapping[this.categorySlug];
+    if (mapped) {
+      this.searchCategory = mapped.category;
+      this.searchQuery = mapped.query || '';
+      this.searchCondition = mapped.condition || '';
+      const cat = categories.find(c => c.slug === fullSlug || c.slug === this.categorySlug);
+      this.breadcrumbParts = [menu?.name, cat?.name].filter(Boolean) as string[];
+      return;
+    }
+
     if (!menu) {
       this.searchCategory = '';
       this.searchQuery = this.categorySlug || this.menuSlug;
@@ -126,6 +147,7 @@ export class CategoryListingsComponent implements OnInit {
     const params: any = { page: this.page, pageSize: 20 };
     if (this.searchCategory) params['category'] = this.searchCategory;
     if (this.searchQuery) params['query'] = this.searchQuery;
+    if (this.searchCondition) params['condition'] = this.searchCondition;
 
     this.http.get<any>(`${this.apiUrl}/search`, { params }).subscribe({
       next: (res) => {

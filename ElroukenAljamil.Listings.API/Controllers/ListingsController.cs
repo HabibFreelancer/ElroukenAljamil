@@ -232,7 +232,7 @@ namespace ElroukenAljamil.Listings.API.Controllers
                     : "";
             await _eventPublisher.PublishListingPublishedAsync(
                 annonce.Id, annonce.Title, annonce.Description, annonce.Price,
-                categoryName, sellerName, Guid.TryParse(annonce.UserId, out var sid) ? sid : Guid.Empty,
+                categoryName, annonce.Condition ?? string.Empty, sellerName, Guid.TryParse(annonce.UserId, out var sid) ? sid : Guid.Empty,
                 city, imageUrls, CancellationToken.None);
 
             return Ok(new { id = annonce.Id, message = "Annonce déposée avec succès !" });

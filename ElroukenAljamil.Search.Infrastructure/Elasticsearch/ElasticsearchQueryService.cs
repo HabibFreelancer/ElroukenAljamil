@@ -56,6 +56,14 @@ namespace ElroukenAljamil.Search.Infrastructure.Elasticsearch
                             .Value(criteria.Category)));
                     }
 
+                    // Filtre par condition (neuf, bon, etc.)
+                    if (!string.IsNullOrEmpty(criteria.Condition))
+                    {
+                        filter.Add(f => f.Term(t => t
+                            .Field(p => p.Condition.Suffix("keyword"))
+                            .Value(criteria.Condition)));
+                    }
+
                     // Filtre par ville
                     if (!string.IsNullOrEmpty(criteria.City))
                     {
