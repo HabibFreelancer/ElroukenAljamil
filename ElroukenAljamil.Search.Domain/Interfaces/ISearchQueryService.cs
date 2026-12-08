@@ -1,10 +1,7 @@
-﻿using ElroukenAljamil.Search.Domain.Entities;
+using ElroukenAljamil.Search.Domain.Entities;
 
 namespace ElroukenAljamil.Search.Domain.Interfaces
 {
-    /// <summary>
-    /// Interface pour les requêtes de recherche (lecture seule).
-    /// </summary>
     public interface ISearchQueryService
     {
         Task<SearchResult> SearchAsync(SearchCriteria criteria, CancellationToken ct = default);
@@ -12,14 +9,13 @@ namespace ElroukenAljamil.Search.Domain.Interfaces
         Task<List<CategoryFacet>> GetCategoryFacetsAsync(string? query = null, CancellationToken ct = default);
         Task<PriceRange> GetPriceRangeAsync(string? category = null, CancellationToken ct = default);
     }
-    /// <summary>
-    /// Critères de recherche avec filtres, tri et pagination.
-    /// </summary>
+
     public record SearchCriteria
     {
         public string? Query { get; init; }
         public string? Category { get; init; }
         public string? Condition { get; init; }
+        public string? Brand { get; init; }
         public string? City { get; init; }
         public decimal? MinPrice { get; init; }
         public decimal? MaxPrice { get; init; }
@@ -27,14 +23,11 @@ namespace ElroukenAljamil.Search.Domain.Interfaces
         public double? Longitude { get; init; }
         public double? RadiusKm { get; init; }
         public Guid? SellerId { get; init; }
-        public string SortBy { get; init; } = "relevance";  // relevance, price_asc, price_desc, date, distance
+        public string SortBy { get; init; } = "relevance";
         public int Page { get; init; } = 1;
         public int PageSize { get; init; } = 20;
     }
 
-    /// <summary>
-    /// Résultat de recherche paginé.
-    /// </summary>
     public record SearchResult
     {
         public List<SearchableListingDocument> Items { get; init; } = new();
@@ -47,14 +40,6 @@ namespace ElroukenAljamil.Search.Domain.Interfaces
         public TimeSpan SearchDuration { get; init; }
     }
 
-    /// <summary>
-    /// Facette de catégorie (nombre d'annonces par catégorie).
-    /// </summary>
     public record CategoryFacet(string Name, long Count);
-
-    /// <summary>
-    /// Fourchette de prix dans une catégorie.
-    /// </summary>
     public record PriceRange(decimal Min, decimal Max, decimal Average);
-
 }

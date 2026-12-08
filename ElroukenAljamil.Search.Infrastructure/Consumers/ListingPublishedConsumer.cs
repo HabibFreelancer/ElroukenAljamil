@@ -42,6 +42,7 @@ namespace ElroukenAljamil.Search.Infrastructure.Consumers
                 Currency     = message.Currency,
                 Category     = message.Category,
                 Condition    = message.Condition,
+                Brand        = message.Brand,
                 City         = message.City,
                 Latitude     = message.Latitude,
                 Longitude    = message.Longitude,

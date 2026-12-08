@@ -532,7 +532,7 @@ export class DeposerAnnonceComponent implements OnInit {
             valid = false;
           }
         }
-        if (step.stepKey === 'details' && this.isImmobilierCategory() && !this.formData['propertyType']) {
+        if (step.stepKey === 'details' && this.isImmobilierCategory() && this.stepHasField(step, 'propertyType') && !this.formData['propertyType']) {
           this.fieldErrors['propertyType'] = true;
           valid = false;
         }
@@ -1156,6 +1156,10 @@ export class DeposerAnnonceComponent implements OnInit {
 
   isMotoCategory(): boolean {
     return this.annonce.category.toLowerCase().includes('moto');
+  }
+
+  stepHasField(step: WorkflowStep, fieldKey: string): boolean {
+    return step.fields.some(f => f.fieldKey === fieldKey);
   }
 
   isImmobilierCategory(): boolean {

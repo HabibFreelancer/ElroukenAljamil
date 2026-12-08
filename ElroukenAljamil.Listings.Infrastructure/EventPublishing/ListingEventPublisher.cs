@@ -21,7 +21,7 @@ namespace ElroukenAljamil.Listings.Infrastructure.EventPublishing
 
         public async Task PublishListingPublishedAsync(
             int listingId, string title, string description, decimal price, string category,
-            string condition, string sellerName, Guid sellerId, string city, List<string> imageUrls,
+            string condition, string brand, string sellerName, Guid sellerId, string city, List<string> imageUrls,
             CancellationToken ct = default)
         {
             _logger.LogInformation("Publication event ListingPublished pour annonce {ListingId} — {Title}", listingId, title);
@@ -35,6 +35,7 @@ namespace ElroukenAljamil.Listings.Infrastructure.EventPublishing
                     Price       = price,
                     Category    = category,
                     Condition   = condition,
+                    Brand       = brand,
                     SellerName  = sellerName,
                     SellerId    = sellerId,
                     City        = city,

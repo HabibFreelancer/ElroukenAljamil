@@ -147,7 +147,7 @@
         </div>
 
         <!-- Details step for Immobilier: property type icons + "Les critères indispensables" -->
-        <div class="form-card" *ngIf="currentStep === (i + 2) && step.stepKey === 'details' && isImmobilierCategory()">
+        <div class="form-card" *ngIf="currentStep === (i + 2) && step.stepKey === 'details' && isImmobilierCategory() && stepHasField(step, 'propertyType')">
           <h2 class="step-title">{{ step.title }}</h2>
           <p class="step-subtitle" *ngIf="step.subtitle">{{ step.subtitle }}</p>
 
@@ -313,7 +313,7 @@
         </div>
 
         <!-- Generic dynamic step (not photos, not immobilier details, not location price) -->
-        <div class="form-card" *ngIf="currentStep === (i + 2) && step.stepKey !== 'photos' && !(step.stepKey === 'details' && isImmobilierCategory()) && !(step.stepKey === 'price' && isLocationCategory())">
+        <div class="form-card" *ngIf="currentStep === (i + 2) && step.stepKey !== 'photos' && !(step.stepKey === 'details' && isImmobilierCategory() && stepHasField(step, 'propertyType')) && !(step.stepKey === 'price' && isLocationCategory())">
           <h2 class="step-title">{{ step.title }}</h2>
           <p class="step-subtitle" *ngIf="step.subtitle">{{ step.subtitle }}</p>
 

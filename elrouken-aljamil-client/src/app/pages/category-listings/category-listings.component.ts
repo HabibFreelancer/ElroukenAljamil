@@ -42,6 +42,7 @@ export class CategoryListingsComponent implements OnInit {
   private searchCategory = '';
   private searchQuery = '';
   private searchCondition = '';
+  private searchBrand = '';
 
   constructor(
     private route: ActivatedRoute,
@@ -58,6 +59,7 @@ export class CategoryListingsComponent implements OnInit {
         this.page = 1;
         this.results = [];
         this.searchCondition = '';
+        this.searchBrand = '';
         return this.menuService.getMenus();
       }),
       switchMap(menus => {
@@ -81,13 +83,13 @@ export class CategoryListingsComponent implements OnInit {
   };
 
   private resolveParams(menu: any, categories: Category[]) {
-    // Vérifier d'abord le mapping explicite (slugs sans équivalent direct dans ES)
     const fullSlug = [this.categorySlug, this.subSlug].filter(Boolean).join('/');
     const mapped = this.slugMapping[fullSlug] ?? this.slugMapping[this.categorySlug];
     if (mapped) {
       this.searchCategory = mapped.category;
       this.searchQuery = mapped.query || '';
       this.searchCondition = mapped.condition || '';
+      this.searchBrand = '';
       const cat = categories.find(c => c.slug === fullSlug || c.slug === this.categorySlug);
       this.breadcrumbParts = [menu?.name, cat?.name].filter(Boolean) as string[];
       return;
@@ -96,6 +98,7 @@ export class CategoryListingsComponent implements OnInit {
     if (!menu) {
       this.searchCategory = '';
       this.searchQuery = this.categorySlug || this.menuSlug;
+      this.searchBrand = '';
       this.breadcrumbParts = [this.menuSlug, this.categorySlug].filter(Boolean).map(s => s.replace(/-/g, ' '));
       return;
     }
@@ -103,14 +106,13 @@ export class CategoryListingsComponent implements OnInit {
     if (!this.categorySlug) {
       this.searchCategory = '';
       this.searchQuery = '';
+      this.searchBrand = '';
       this.breadcrumbParts = [menu.name];
       return;
     }
 
     if (this.subSlug) {
       const composedSlug = `${this.categorySlug}/${this.subSlug}`;
-      // Priorité au slug composé (ex: "location/appartement") pour éviter
-      // de matcher "appartement" sous Ventes au lieu de Locations
       const matched = categories.find(c => c.slug === composedSlug)
         ?? categories.find(c => c.slug === this.subSlug && c.parentCategoryId != null &&
             categories.find(p => p.id === c.parentCategoryId)?.slug === this.categorySlug);
@@ -118,7 +120,16 @@ export class CategoryListingsComponent implements OnInit {
         ? categories.find(c => c.id === matched.parentCategoryId)
         : categories.find(c => c.slug === this.categorySlug);
       this.searchCategory = parent?.name || this.categorySlug.replace(/-/g, ' ');
-      this.searchQuery = matched?.name || this.subSlug.replace(/-/g, ' ');
+      // Si le parent est une catégorie véhicule (Voitures, Motos...), filtrer par brand
+      const parentName = (parent?.name || '').toLowerCase();
+      const isBrandFilter = parentName === 'voitures' || parentName === 'motos' || parentName === 'utilitaires';
+      if (isBrandFilter) {
+        this.searchBrand = matched?.name || this.subSlug;
+        this.searchQuery = '';
+      } else {
+        this.searchBrand = '';
+        this.searchQuery = matched?.name || this.subSlug.replace(/-/g, ' ');
+      }
       this.breadcrumbParts = [menu.name, parent?.name || this.categorySlug, matched?.name || this.subSlug].filter(Boolean);
       return;
     }
@@ -129,15 +140,18 @@ export class CategoryListingsComponent implements OnInit {
         const parent = categories.find(c => c.id === matched.parentCategoryId);
         this.searchCategory = parent?.name || matched.name;
         this.searchQuery = matched.name;
+        this.searchBrand = '';
         this.breadcrumbParts = [menu.name, parent?.name || '', matched.name].filter(Boolean);
       } else {
         this.searchCategory = matched.name;
         this.searchQuery = '';
+        this.searchBrand = '';
         this.breadcrumbParts = [menu.name, matched.name];
       }
     } else {
       this.searchCategory = '';
       this.searchQuery = this.categorySlug.replace(/-/g, ' ');
+      this.searchBrand = '';
       this.breadcrumbParts = [menu.name, this.categorySlug.replace(/-/g, ' ')];
     }
   }
@@ -148,6 +162,7 @@ export class CategoryListingsComponent implements OnInit {
     if (this.searchCategory) params['category'] = this.searchCategory;
     if (this.searchQuery) params['query'] = this.searchQuery;
     if (this.searchCondition) params['condition'] = this.searchCondition;
+    if (this.searchBrand) params['brand'] = this.searchBrand;
 
     this.http.get<any>(`${this.apiUrl}/search`, { params }).subscribe({
       next: (res) => {

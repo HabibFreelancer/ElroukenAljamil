@@ -9,6 +9,7 @@ namespace ElroukenAljamil.Search.Application.Queries.SearchListings
         public string? Query { get; init; }
         public string? Category { get; init; }
         public string? Condition { get; init; }
+        public string? Brand { get; init; }
         public string? City { get; init; }
         public decimal? MinPrice { get; init; }
         public decimal? MaxPrice { get; init; }

@@ -230,9 +230,13 @@ namespace ElroukenAljamil.Listings.API.Controllers
                 && request.ExtraData.TryGetValue("sellerName", out var snObj)
                     ? snObj?.ToString() ?? ""
                     : "";
+            var brand = request.ExtraData != null
+                && request.ExtraData.TryGetValue("brand", out var brandObj)
+                    ? brandObj?.ToString() ?? ""
+                    : "";
             await _eventPublisher.PublishListingPublishedAsync(
                 annonce.Id, annonce.Title, annonce.Description, annonce.Price,
-                categoryName, annonce.Condition ?? string.Empty, sellerName, Guid.TryParse(annonce.UserId, out var sid) ? sid : Guid.Empty,
+                categoryName, annonce.Condition ?? string.Empty, brand, sellerName, Guid.TryParse(annonce.UserId, out var sid) ? sid : Guid.Empty,
                 city, imageUrls, CancellationToken.None);
 
             return Ok(new { id = annonce.Id, message = "Annonce déposée avec succès !" });

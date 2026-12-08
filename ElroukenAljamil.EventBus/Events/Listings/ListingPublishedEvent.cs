@@ -14,6 +14,7 @@ namespace ElroukenAljamil.BuildingBlocks.EventBus.Events.Listings
         public decimal Price { get; init; }
         public string Category { get; init; } = string.Empty;
         public string Condition { get; init; } = string.Empty;
+        public string Brand { get; init; } = string.Empty;
         public string SellerName { get; init; } = string.Empty;
         public Guid SellerId { get; init; }
         public List<string> ImageUrls { get; init; } = new();

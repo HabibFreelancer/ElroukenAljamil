@@ -79,6 +79,8 @@ namespace ElroukenAljamil.Search.Infrastructure.Elasticsearch
                         .Keyword(k => k.Name(n => n.Status))
                         .Keyword(k => k.Name(n => n.SellerId))
                         .Text(t => t.Name(n => n.SellerName))
+                        .Text(t => t.Name(n => n.Condition).Fields(f => f.Keyword(k => k.Name("keyword"))))
+                        .Text(t => t.Name(n => n.Brand).Fields(f => f.Keyword(k => k.Name("keyword"))))
                         .Keyword(k => k.Name(n => n.ImageUrls))
                         .Text(t => t.Name(n => n.ThumbnailUrl).Index(false))
                         .Date(d => d.Name(n => n.PublishedAt))

@@ -21,6 +21,7 @@ namespace ElroukenAljamil.Search.Application.Queries.SearchListings
                 Query = request.Query,
                 Category = request.Category,
                 Condition = request.Condition,
+                Brand = request.Brand,
                 City = request.City,
                 MinPrice = request.MinPrice,
                 MaxPrice = request.MaxPrice,
