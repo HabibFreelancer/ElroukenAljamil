@@ -800,7 +800,20 @@ export class DeposerAnnonceComponent implements OnInit {
     this.aiGenerating = true;
     const context: any = { title: this.annonce.title, category: this.annonce.category };
 
-    if (this.isVelosCategory()) {
+    if (this.isEquipementsVelosCategory()) {
+      const eqvLabels: { [k: string]: { [v: string]: string } } = {
+        eqvUnivers:   { femme: 'Femme', homme: 'Homme', enfant: 'Enfant', mixte: 'Mixte' },
+        eqvProduit:   { antivol: 'Antivol', bequille: 'B\u00e9quille', bidon_porte_bidon: 'Bidon et porte-bidon', casque: 'Casque', compteur_gps: 'Compteur et GPS v\u00e9lo', eclairage: '\u00c9clairage', gants: 'Gants de cyclisme', garde_boue: 'Garde-boue', guidon: 'Guidon', housse_transport: 'Housse de transport', lunettes_masque: 'Lunettes et masque', objets_reflechissants: 'Objets r\u00e9fl\u00e9chissants', outils_kit: 'Outils et Kit de r\u00e9paration', pompe: 'Pompe \u00e0 v\u00e9lo', porte_bagages: 'Porte-bagages et panier', racks_porte_velo: 'Racks et porte-v\u00e9lo', roues_chambres: 'Roues et chambres \u00e0 air', sacoche_bagagerie: 'Sacoche et bagagerie', selle: 'Selle', vetements_velo: 'V\u00eatements v\u00e9lo', autre: 'Autre' },
+        eqvMarque:    { sans_marque: 'Sans marque', autre: 'Autre' },
+        eqvTaille:    { xs: 'XS', s: 'S', m: 'M', l: 'L', xl: 'XL' },
+        eqvCondition: { neuf: '\u00c9tat neuf', tres_bon: 'Tr\u00e8s bon \u00e9tat', bon: 'Bon \u00e9tat', satisfaisant: '\u00c9tat satisfaisant', pieces: 'Pour pi\u00e8ces' }
+      };
+      const eqvKeyMap: { [k: string]: string } = { eqvUnivers: 'univers', eqvProduit: 'produit', eqvMarque: 'marque', eqvTaille: 'taille', eqvCondition: 'etat' };
+      for (const [fk, ck] of Object.entries(eqvKeyMap)) {
+        const raw = this.formData[fk];
+        if (raw) context[ck] = eqvLabels[fk]?.[raw] ?? raw;
+      }
+    } else if (this.isVelosCategory()) {
       // Map vélos-specific keys to normalized names the AI understands
       const bikeLabels: { [k: string]: { [v: string]: string } } = {
         bikeUnivers:   { femme: 'Femme', homme: 'Homme', enfant: 'Enfant', mixte: 'Mixte' },
@@ -836,6 +849,9 @@ export class DeposerAnnonceComponent implements OnInit {
   }
 
   private buildFallbackDescription(): string {
+    if (this.isEquipementsVelosCategory()) {
+      return this.buildEquipementsVelosFallbackDescription();
+    }
     if (this.isVelosCategory()) {
       return this.buildVelosFallbackDescription();
     }
@@ -902,6 +918,57 @@ export class DeposerAnnonceComponent implements OnInit {
     }
 
     desc += `\nN'h\u00e9sitez pas \u00e0 me contacter pour plus d'informations ou pour convenir d'un essai !`;
+    return desc;
+  }
+
+  private buildEquipementsVelosFallbackDescription(): string {
+    const univers = this.formData['eqvUnivers']   || '';
+    const produit = this.formData['eqvProduit']   || '';
+    const marque  = this.formData['eqvMarque']    || '';
+    const taille  = this.formData['eqvTaille']    || '';
+    const cond    = this.formData['eqvCondition'] || '';
+
+    const produitLabels: { [k: string]: string } = {
+      antivol: 'Antivol', bequille: 'B\u00e9quille', bidon_porte_bidon: 'Bidon et porte-bidon',
+      casque: 'Casque', compteur_gps: 'Compteur et GPS v\u00e9lo', eclairage: '\u00c9clairage',
+      gants: 'Gants de cyclisme', garde_boue: 'Garde-boue', guidon: 'Guidon',
+      housse_transport: 'Housse de transport', lunettes_masque: 'Lunettes et masque',
+      objets_reflechissants: 'Objets r\u00e9fl\u00e9chissants', outils_kit: 'Outils et Kit de r\u00e9paration',
+      pompe: 'Pompe \u00e0 v\u00e9lo', porte_bagages: 'Porte-bagages et panier',
+      racks_porte_velo: 'Racks et porte-v\u00e9lo', roues_chambres: 'Roues et chambres \u00e0 air',
+      sacoche_bagagerie: 'Sacoche et bagagerie', selle: 'Selle', vetements_velo: 'V\u00eatements v\u00e9lo', autre: 'Autre'
+    };
+    const condLabels: { [k: string]: string } = {
+      neuf: '\u00e9tat neuf', tres_bon: 'tr\u00e8s bon \u00e9tat',
+      bon: 'bon \u00e9tat', satisfaisant: '\u00e9tat satisfaisant', pieces: 'pour pi\u00e8ces'
+    };
+    const marqueLabels: { [k: string]: string } = {
+      bh: 'BH', bianchi: 'Bianchi', bmc: 'BMC', brompton: 'Brompton', cannondale: 'Cannondale',
+      canyon: 'Canyon', cervelo: 'Cerv\u00e9lo', cube: 'Cube', decathlon_btwin: 'Decathlon / Btwin',
+      elops: 'Elops', focus: 'Focus', gazelle: 'Gazelle', giant: 'Giant', gitane: 'Gitane',
+      haibike: 'Haibike', kalkhoff: 'Kalkhoff', lapierre: 'Lapierre', look: 'Look',
+      mc_sunn: 'MC / Sunn', merida: 'Merida', moustache: 'Moustache', nakamura: 'Nakamura',
+      orbea: 'Orbea', peugeot_cycles: 'Peugeot Cycles', raleigh: 'Raleigh',
+      riverside: 'Riverside', rockrider: 'Rockrider', scott: 'Scott', specialized: 'Specialized',
+      trek: 'Trek', triban: 'Triban', van_rysel: 'Van Rysel', sans_marque: '', autre: ''
+    };
+
+    const produitLabel = produitLabels[produit] || produit;
+    const condLabel    = condLabels[cond]        || cond;
+    const marqueLabel  = marqueLabels[marque]    ?? marque;
+
+    let desc = 'Je vends';
+    if (marqueLabel) desc += ' ' + marqueLabel;
+    if (produitLabel) desc += ' ' + produitLabel;
+    else desc += ' un \u00e9quipement v\u00e9lo';
+    if (condLabel) desc += ' en ' + condLabel;
+    desc += '.\n';
+    if (univers)     desc += '- Univers : ' + univers.charAt(0).toUpperCase() + univers.slice(1) + '\n';
+    if (produitLabel) desc += '- Produit : ' + produitLabel + '\n';
+    if (marqueLabel) desc += '- Marque : ' + marqueLabel + '\n';
+    if (taille)      desc += '- Taille : ' + taille.toUpperCase() + '\n';
+    if (condLabel)   desc += '- \u00c9tat : ' + condLabel.charAt(0).toUpperCase() + condLabel.slice(1) + '\n';
+    desc += '\nN\'h\u00e9sitez pas \u00e0 me contacter pour plus d\'informations !';
     return desc;
   }
 
@@ -1266,7 +1333,12 @@ export class DeposerAnnonceComponent implements OnInit {
 
   isVelosCategory(): boolean {
     const cat = this.normalizeStr(this.annonce.category);
-    return cat.includes('velo') || cat.includes('velos');
+    return (cat.includes('velo') || cat.includes('velos')) && !cat.includes('equipements');
+  }
+
+  isEquipementsVelosCategory(): boolean {
+    const cat = this.normalizeStr(this.annonce.category);
+    return cat.includes('equipements') && (cat.includes('velo') || cat.includes('velos'));
   }
 
   getPropertyTypeIcon(value: string): string {

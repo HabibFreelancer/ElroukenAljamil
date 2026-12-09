@@ -55,16 +55,46 @@ public class AiDescriptionService : IAiDescriptionService
         var normalized = category.ToLowerInvariant().Normalize(System.Text.NormalizationForm.FormD);
         normalized = new string(normalized.Where(c => System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.NonSpacingMark).ToArray());
 
-        var isVelo         = normalized.Contains("velo") || normalized.Contains("velos");
-        var isVehicule     = !isVelo && (normalized.Contains("vehicules") || normalized.Contains("voiture") || normalized.Contains("moto"));
-        var isImmobilier   = !isVelo && !isVehicule && (normalized.Contains("immobilier") || normalized.Contains("immobili"));
+        var isEquipVelo    = normalized.Contains("equipements") && normalized.Contains("velo");
+        var isVelo         = !isEquipVelo && (normalized.Contains("velo") || normalized.Contains("velos"));
+        var isVehicule     = !isEquipVelo && !isVelo && (normalized.Contains("vehicules") || normalized.Contains("voiture") || normalized.Contains("moto"));
+        var isImmobilier   = !isEquipVelo && !isVelo && !isVehicule && (normalized.Contains("immobilier") || normalized.Contains("immobili"));
         var isBureauCommerce = normalized.Contains("bureau") || normalized.Contains("commerce");
 
+        if (isEquipVelo)     return GenerateFallbackEquipVelo(context);
         if (isVelo)          return GenerateFallbackVelo(context);
         if (isVehicule)      return GenerateFallbackVehicule(context);
         if (isBureauCommerce) return GenerateFallbackBureauCommerce(context);
         if (isImmobilier)    return GenerateFallbackImmobilier(context, propertyType);
         return GenerateFallbackDescription(context);
+    }
+
+    private string GenerateFallbackEquipVelo(JsonElement context)
+    {
+        var sb = new StringBuilder();
+        var univers   = GetValue(context, "univers")   ?? "";
+        var produit   = GetValue(context, "produit")   ?? "";
+        var marque    = GetValue(context, "marque")    ?? "";
+        var taille    = GetValue(context, "taille")    ?? "";
+        var etat      = GetValue(context, "etat")      ?? "";
+
+        sb.Append("Je vends");
+        if (!string.IsNullOrEmpty(marque) && marque != "Sans marque" && marque != "Autre")
+            sb.Append($" {marque}");
+        if (!string.IsNullOrEmpty(produit))
+            sb.Append($" {produit}");
+        else
+            sb.Append(" un équipement vélo");
+        if (!string.IsNullOrEmpty(etat))
+            sb.Append($" en {etat.ToLower()}");
+        sb.AppendLine(".");
+        if (!string.IsNullOrEmpty(univers)) sb.AppendLine($"- Univers : {univers}");
+        if (!string.IsNullOrEmpty(produit)) sb.AppendLine($"- Produit : {produit}");
+        if (!string.IsNullOrEmpty(marque))  sb.AppendLine($"- Marque : {marque}");
+        if (!string.IsNullOrEmpty(taille))  sb.AppendLine($"- Taille : {taille}");
+        if (!string.IsNullOrEmpty(etat))    sb.AppendLine($"- Etat : {etat}");
+        sb.AppendLine("\nN'hesitez pas a me contacter pour plus d'informations !");
+        return sb.ToString().Trim();
     }
 
     private string GenerateFallbackVelo(JsonElement context)
@@ -212,19 +242,35 @@ public class AiDescriptionService : IAiDescriptionService
         var category     = GetValue(context, "category")     ?? "";
         var propertyType = GetValue(context, "propertyType") ?? "";
 
-        var isVelo           = category.Contains("velo", StringComparison.OrdinalIgnoreCase)
-                            || category.Contains("v\u00e9lo", StringComparison.OrdinalIgnoreCase);
-        var isImmobilier     = !isVelo && (category.Contains("immobilier", StringComparison.OrdinalIgnoreCase)
+        var isEquipVelo      = (category.Contains("equipements", StringComparison.OrdinalIgnoreCase)
+                            || category.Contains("\u00e9quipements", StringComparison.OrdinalIgnoreCase))
+                            && (category.Contains("velo", StringComparison.OrdinalIgnoreCase)
+                            || category.Contains("v\u00e9lo", StringComparison.OrdinalIgnoreCase));
+        var isVelo           = !isEquipVelo && (category.Contains("velo", StringComparison.OrdinalIgnoreCase)
+                            || category.Contains("v\u00e9lo", StringComparison.OrdinalIgnoreCase));
+        var isImmobilier     = !isEquipVelo && !isVelo && (category.Contains("immobilier", StringComparison.OrdinalIgnoreCase)
                             || category.Contains("immobili", StringComparison.OrdinalIgnoreCase));
         var isBureauCommerce = category.Contains("bureau", StringComparison.OrdinalIgnoreCase)
                             || category.Contains("commerce", StringComparison.OrdinalIgnoreCase);
 
+        if (isEquipVelo)      return BuildEquipVeloPrompt(context);
         if (isVelo)           return BuildVeloPrompt(context);
         if (isBureauCommerce) return BuildBureauCommercePrompt(context);
         if (isImmobilier)     return BuildImmobilierPrompt(context, propertyType);
 
         var sb = new StringBuilder();
         sb.AppendLine("Genere une description d'annonce de vente en francais en te basant sur ces informations :");
+        foreach (var prop in context.EnumerateObject())
+            sb.AppendLine($"- {prop.Name}: {prop.Value}");
+        sb.AppendLine("\nReponds UNIQUEMENT avec la description generee, sans commentaire.");
+        return sb.ToString();
+    }
+
+    private string BuildEquipVeloPrompt(JsonElement context)
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine("Genere une description d'annonce de vente d'equipement velo en francais, style naturel et accrocheur.");
+        sb.AppendLine("Voici les caracteristiques de l'equipement :");
         foreach (var prop in context.EnumerateObject())
             sb.AppendLine($"- {prop.Name}: {prop.Value}");
         sb.AppendLine("\nReponds UNIQUEMENT avec la description generee, sans commentaire.");
