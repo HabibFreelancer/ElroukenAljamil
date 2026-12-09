@@ -800,7 +800,19 @@ export class DeposerAnnonceComponent implements OnInit {
     this.aiGenerating = true;
     const context: any = { title: this.annonce.title, category: this.annonce.category };
 
-    if (this.isEquipementsVelosCategory()) {
+    if (this.isMaterielAgricoleCategory()) {
+      const typeLabels: { [k: string]: string } = {
+        broyeur_epareuse: 'Broyeur, épareuse', epandage: 'Epandage',
+        elevage: 'Matériel d\'élevage', fenaison: 'Matériel de fenaison',
+        recolte: 'Matériel de récolte', outils_sol: 'Outils du sol',
+        piece_accessoire: 'Pièce détachée & accessoire', pulverisateur: 'Pulvérisateur',
+        remorque_agricole: 'Remorque agricole', semoir: 'Semoir', autres: 'Autres'
+      };
+      const rawType  = this.formData['agriType']  || '';
+      const rawAnnee = this.formData['agriAnnee'] || '';
+      if (rawType)  context['type']  = typeLabels[rawType]  ?? rawType;
+      if (rawAnnee) context['annee'] = rawAnnee === '1925_ou_avant' ? '1925 ou avant' : rawAnnee;
+    } else if (this.isEquipementsVelosCategory()) {
       const eqvLabels: { [k: string]: { [v: string]: string } } = {
         eqvUnivers:   { femme: 'Femme', homme: 'Homme', enfant: 'Enfant', mixte: 'Mixte' },
         eqvProduit:   { antivol: 'Antivol', bequille: 'B\u00e9quille', bidon_porte_bidon: 'Bidon et porte-bidon', casque: 'Casque', compteur_gps: 'Compteur et GPS v\u00e9lo', eclairage: '\u00c9clairage', gants: 'Gants de cyclisme', garde_boue: 'Garde-boue', guidon: 'Guidon', housse_transport: 'Housse de transport', lunettes_masque: 'Lunettes et masque', objets_reflechissants: 'Objets r\u00e9fl\u00e9chissants', outils_kit: 'Outils et Kit de r\u00e9paration', pompe: 'Pompe \u00e0 v\u00e9lo', porte_bagages: 'Porte-bagages et panier', racks_porte_velo: 'Racks et porte-v\u00e9lo', roues_chambres: 'Roues et chambres \u00e0 air', sacoche_bagagerie: 'Sacoche et bagagerie', selle: 'Selle', vetements_velo: 'V\u00eatements v\u00e9lo', autre: 'Autre' },
@@ -849,6 +861,9 @@ export class DeposerAnnonceComponent implements OnInit {
   }
 
   private buildFallbackDescription(): string {
+    if (this.isMaterielAgricoleCategory()) {
+      return this.buildMaterielAgricoleFallbackDescription();
+    }
     if (this.isEquipementsVelosCategory()) {
       return this.buildEquipementsVelosFallbackDescription();
     }
@@ -918,6 +933,30 @@ export class DeposerAnnonceComponent implements OnInit {
     }
 
     desc += `\nN'h\u00e9sitez pas \u00e0 me contacter pour plus d'informations ou pour convenir d'un essai !`;
+    return desc;
+  }
+
+  private buildMaterielAgricoleFallbackDescription(): string {
+    const typeLabels: { [k: string]: string } = {
+      broyeur_epareuse: 'Broyeur, épareuse', epandage: 'Epandage',
+      elevage: 'Matériel d\'élevage', fenaison: 'Matériel de fenaison',
+      recolte: 'Matériel de récolte', outils_sol: 'Outils du sol',
+      piece_accessoire: 'Pièce détachée & accessoire', pulverisateur: 'Pulvérisateur',
+      remorque_agricole: 'Remorque agricole', semoir: 'Semoir', autres: 'Autres'
+    };
+    const rawType  = this.formData['agriType']  || '';
+    const rawAnnee = this.formData['agriAnnee'] || '';
+    const typeLabel  = typeLabels[rawType]  || rawType;
+    const anneeLabel = rawAnnee === '1925_ou_avant' ? '1925 ou avant' : rawAnnee;
+
+    let desc = 'Je vends';
+    if (typeLabel) desc += ' ' + typeLabel;
+    else desc += ' du matériel agricole';
+    if (anneeLabel) desc += ' (année ' + anneeLabel + ')';
+    desc += '.\n';
+    if (typeLabel)  desc += '- Type : ' + typeLabel + '\n';
+    if (anneeLabel) desc += '- Année modèle : ' + anneeLabel + '\n';
+    desc += '\nN\'hésitez pas à me contacter pour plus d\'informations !';
     return desc;
   }
 
@@ -1339,6 +1378,11 @@ export class DeposerAnnonceComponent implements OnInit {
   isEquipementsVelosCategory(): boolean {
     const cat = this.normalizeStr(this.annonce.category);
     return cat.includes('equipements') && (cat.includes('velo') || cat.includes('velos'));
+  }
+
+  isMaterielAgricoleCategory(): boolean {
+    const cat = this.normalizeStr(this.annonce.category);
+    return cat.includes('materiel') && cat.includes('agri');
   }
 
   getPropertyTypeIcon(value: string): string {

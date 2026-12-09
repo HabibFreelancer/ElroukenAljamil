@@ -119,17 +119,10 @@ export class CategoryListingsComponent implements OnInit {
       const parent = matched?.parentCategoryId
         ? categories.find(c => c.id === matched.parentCategoryId)
         : categories.find(c => c.slug === this.categorySlug);
-      this.searchCategory = parent?.name || this.categorySlug.replace(/-/g, ' ');
-      // Si le parent est une catégorie véhicule (Voitures, Motos...), filtrer par brand
-      const parentName = (parent?.name || '').toLowerCase();
-      const isBrandFilter = parentName === 'voitures' || parentName === 'motos' || parentName === 'utilitaires';
-      if (isBrandFilter) {
-        this.searchBrand = matched?.name || this.subSlug;
-        this.searchQuery = '';
-      } else {
-        this.searchBrand = '';
-        this.searchQuery = matched?.name || this.subSlug.replace(/-/g, ' ');
-      }
+      // searchCategory = nom exact de la sous-catégorie (valeur indexée dans ES)
+      this.searchCategory = matched?.name || this.subSlug.replace(/-/g, ' ');
+      this.searchQuery = '';
+      this.searchBrand = '';
       this.breadcrumbParts = [menu.name, parent?.name || this.categorySlug, matched?.name || this.subSlug].filter(Boolean);
       return;
     }
@@ -138,8 +131,9 @@ export class CategoryListingsComponent implements OnInit {
     if (matched) {
       if (matched.parentCategoryId) {
         const parent = categories.find(c => c.id === matched.parentCategoryId);
-        this.searchCategory = parent?.name || matched.name;
-        this.searchQuery = matched.name;
+        // searchCategory = nom exact de la catégorie (valeur indexée dans ES)
+        this.searchCategory = matched.name;
+        this.searchQuery = '';
         this.searchBrand = '';
         this.breadcrumbParts = [menu.name, parent?.name || '', matched.name].filter(Boolean);
       } else {
