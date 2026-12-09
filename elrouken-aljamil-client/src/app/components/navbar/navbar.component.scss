@@ -195,7 +195,7 @@
   flex-wrap: nowrap;
   list-style: none;
   gap: 25px;
-  padding: 10px 0;
+  padding: 16px 0;
   margin: 0;
   align-items: center;
 }
@@ -206,7 +206,7 @@
   color: #333;
   font-size: 14px;
   font-weight: 500;
-  padding: 10px 0;
+  padding: 16px 0;
   transition: color 0.2s;
   white-space: nowrap;
   flex-shrink: 0;
@@ -279,7 +279,7 @@
 
   .sec-title {
     display: block;
-    margin: 12px 0 8px 0;
+    margin: 16px 0 10px 0;
     color: #111;
     font-weight: 600;
     font-size: 14px;
@@ -302,7 +302,7 @@
       display: block;
       color: #555;
       font-size: 13px;
-      padding: 3px 0;
+      padding: 7px 0;
       text-decoration: none;
       transition: color 0.2s;
       &:hover { color: #ec5a13; }

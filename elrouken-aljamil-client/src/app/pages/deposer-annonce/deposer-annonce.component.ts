@@ -800,7 +800,17 @@ export class DeposerAnnonceComponent implements OnInit {
     this.aiGenerating = true;
     const context: any = { title: this.annonce.title, category: this.annonce.category };
 
-    if (this.isMaterielAgricoleCategory()) {
+    if (this.isBtpChantierCategory()) {
+      const typeLabels: { [k: string]: string } = {
+        bulldozer: 'Bulldozer', chargeuse: 'Chargeuse', grues: 'Grues', pelle: 'Pelle',
+        piece_accessoire: 'Pi\u00e8ce d\u00e9tach\u00e9e & accessoire', tombereau: 'Tombereau',
+        tractopelle: 'Tractopelle', autres: 'Autres'
+      };
+      const rawType  = this.formData['btpType']  || '';
+      const rawAnnee = this.formData['btpAnnee'] || '';
+      if (rawType)  context['type']  = typeLabels[rawType]  ?? rawType;
+      if (rawAnnee) context['annee'] = rawAnnee === '1925_ou_avant' ? '1925 ou avant' : rawAnnee;
+    } else if (this.isMaterielAgricoleCategory()) {
       const typeLabels: { [k: string]: string } = {
         broyeur_epareuse: 'Broyeur, épareuse', epandage: 'Epandage',
         elevage: 'Matériel d\'élevage', fenaison: 'Matériel de fenaison',
@@ -861,6 +871,9 @@ export class DeposerAnnonceComponent implements OnInit {
   }
 
   private buildFallbackDescription(): string {
+    if (this.isBtpChantierCategory()) {
+      return this.buildBtpChantierFallbackDescription();
+    }
     if (this.isMaterielAgricoleCategory()) {
       return this.buildMaterielAgricoleFallbackDescription();
     }
@@ -933,6 +946,28 @@ export class DeposerAnnonceComponent implements OnInit {
     }
 
     desc += `\nN'h\u00e9sitez pas \u00e0 me contacter pour plus d'informations ou pour convenir d'un essai !`;
+    return desc;
+  }
+
+  private buildBtpChantierFallbackDescription(): string {
+    const typeLabels: { [k: string]: string } = {
+      bulldozer: 'Bulldozer', chargeuse: 'Chargeuse', grues: 'Grues', pelle: 'Pelle',
+      piece_accessoire: 'Pi\u00e8ce d\u00e9tach\u00e9e & accessoire', tombereau: 'Tombereau',
+      tractopelle: 'Tractopelle', autres: 'Autres'
+    };
+    const rawType  = this.formData['btpType']  || '';
+    const rawAnnee = this.formData['btpAnnee'] || '';
+    const typeLabel  = typeLabels[rawType]  || rawType;
+    const anneeLabel = rawAnnee === '1925_ou_avant' ? '1925 ou avant' : rawAnnee;
+
+    let desc = 'Je vends';
+    if (typeLabel) desc += ' ' + typeLabel;
+    else desc += ' du mat\u00e9riel BTP';
+    if (anneeLabel) desc += ' (ann\u00e9e ' + anneeLabel + ')';
+    desc += '.\n';
+    if (typeLabel)  desc += '- Type : ' + typeLabel + '\n';
+    if (anneeLabel) desc += '- Ann\u00e9e mod\u00e8le : ' + anneeLabel + '\n';
+    desc += '\nN\'h\u00e9sitez pas \u00e0 me contacter pour plus d\'informations !';
     return desc;
   }
 
@@ -1383,6 +1418,11 @@ export class DeposerAnnonceComponent implements OnInit {
   isMaterielAgricoleCategory(): boolean {
     const cat = this.normalizeStr(this.annonce.category);
     return cat.includes('materiel') && cat.includes('agri');
+  }
+
+  isBtpChantierCategory(): boolean {
+    const cat = this.normalizeStr(this.annonce.category);
+    return cat.includes('btp') || (cat.includes('chantier') && cat.includes('oeuvre'));
   }
 
   getPropertyTypeIcon(value: string): string {

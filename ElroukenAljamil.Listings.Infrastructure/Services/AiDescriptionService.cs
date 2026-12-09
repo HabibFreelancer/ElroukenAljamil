@@ -59,7 +59,8 @@ public class AiDescriptionService : IAiDescriptionService
         normalized = new string(normalized.Where(c => System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.NonSpacingMark).ToArray());
 
         var isServiceRep  = normalized.Contains("service") && normalized.Contains("reparation");
-        if (isServiceRep) return string.Empty;
+        var isBtpChantier = normalized.Contains("btp") || (normalized.Contains("chantier") && normalized.Contains("oeuvre"));
+        if (isServiceRep || isBtpChantier) return string.Empty;
 
         var isEquipVelo      = normalized.Contains("equipements") && normalized.Contains("velo");
         var isVelo           = !isEquipVelo && (normalized.Contains("velo") || normalized.Contains("velos"));
@@ -273,7 +274,10 @@ public class AiDescriptionService : IAiDescriptionService
         var isServiceRep    = category.Contains("service", StringComparison.OrdinalIgnoreCase)
                             && (category.Contains("reparation", StringComparison.OrdinalIgnoreCase)
                             || category.Contains("r\u00e9paration", StringComparison.OrdinalIgnoreCase));
-        if (isServiceRep) return string.Empty;
+        var isBtpChantier   = category.Contains("btp", StringComparison.OrdinalIgnoreCase)
+                            || (category.Contains("chantier", StringComparison.OrdinalIgnoreCase)
+                            && category.Contains("oeuvre", StringComparison.OrdinalIgnoreCase));
+        if (isServiceRep || isBtpChantier) return string.Empty;
 
         var isEquipVelo      = (category.Contains("equipements", StringComparison.OrdinalIgnoreCase)
                             || category.Contains("\u00e9quipements", StringComparison.OrdinalIgnoreCase))
