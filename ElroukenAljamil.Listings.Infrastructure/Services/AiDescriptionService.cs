@@ -24,6 +24,9 @@ public class AiDescriptionService : IAiDescriptionService
     {
         var prompt = BuildPrompt(context);
 
+        if (string.IsNullOrEmpty(prompt))
+            return string.Empty;
+
         try
         {
             var description = await _huggingFaceService.CallHuggingFaceAsync(prompt, ct);
@@ -54,6 +57,9 @@ public class AiDescriptionService : IAiDescriptionService
 
         var normalized = category.ToLowerInvariant().Normalize(System.Text.NormalizationForm.FormD);
         normalized = new string(normalized.Where(c => System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.NonSpacingMark).ToArray());
+
+        var isServiceRep  = normalized.Contains("service") && normalized.Contains("reparation");
+        if (isServiceRep) return string.Empty;
 
         var isEquipVelo    = normalized.Contains("equipements") && normalized.Contains("velo");
         var isVelo         = !isEquipVelo && (normalized.Contains("velo") || normalized.Contains("velos"));
@@ -241,6 +247,11 @@ public class AiDescriptionService : IAiDescriptionService
     {
         var category     = GetValue(context, "category")     ?? "";
         var propertyType = GetValue(context, "propertyType") ?? "";
+
+        var isServiceRep    = category.Contains("service", StringComparison.OrdinalIgnoreCase)
+                            && (category.Contains("reparation", StringComparison.OrdinalIgnoreCase)
+                            || category.Contains("r\u00e9paration", StringComparison.OrdinalIgnoreCase));
+        if (isServiceRep) return string.Empty;
 
         var isEquipVelo      = (category.Contains("equipements", StringComparison.OrdinalIgnoreCase)
                             || category.Contains("\u00e9quipements", StringComparison.OrdinalIgnoreCase))
