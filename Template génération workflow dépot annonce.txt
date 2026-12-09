@@ -1,0 +1,360 @@
+﻿pour le dépot annonce de catégorie Véhicule  > Vélos ,
+
+ si l'utilisateur selectionne cette sous catégorie la page dite nous en plus s'affiche avec les champs suivants : 
+
+* single select Univers : 
+femme
+homme
+enfant 
+mixte
+
+* single select type : 
+ Enfant
+
+VTT
+
+Vélo de loisirs / VTC
+
+Vélo de route
+
+BMX
+
+Vélo électrique
+
+Vélo pliant
+
+Vélo de ville
+
+Vélo cargo
+
+Pignon fixe
+
+Tandem
+
+Vélo hollandais
+
+Fatbike
+
+Adolescent
+
+Vélo de triathlon
+
+Autre
+
+* single selet taille : 
+
+XS
+
+S
+
+M
+
+L
+
+XL   
+
+*single select Taille de roue :
+10" (ETRTO 152)
+
+12" (ETRTO 203)
+
+16" (ETRTO 305)
+
+18" (ETRTO 355)
+
+20" (ETRTO 406)
+
+22" (ETRTO 457)
+
+24" (ETRTO 507)
+
+26" (ETRTO 559)
+
+27,5" (ETRTO 584)
+
+28" (ETRTO 622)
+
+29" (ETRTO 622)
+
+Autre
+
+* single select marque :
+BH
+
+Bianchi
+
+BMC
+
+Brompton
+
+Cannondale
+
+Canyon
+
+Cervélo
+
+Cube
+
+Decathlon / Btwin
+
+Elops
+
+Focus
+
+Gazelle
+
+Giant
+
+Gitane
+
+Haibike
+
+Kalkhoff
+
+Lapierre
+
+Look
+
+MC (Monocycle) ou Sunn
+
+Merida
+
+Moustache
+
+Nakamura
+
+Orbea
+
+Peugeot Cycles
+
+Raleigh
+
+Riverside
+
+Rockrider
+
+Scott
+
+Specialized
+
+Trek
+
+Triban
+
+Van Rysel
+
+Sans marque
+
+Autre
+
+* single select couleur : 
+Beige
+
+Blanc
+
+Bleu
+
+Gris
+
+Jaune
+
+Marron
+
+Multicolore
+
+Noir
+
+Orange
+
+Rose
+
+Rouge
+
+Vert
+
+Violet
+
+Autre
+
+* single select état :
+
+État neuf
+
+Très bon état
+
+Bon état
+
+État satisfaisant
+
+Pour pièces
+
+
+remarque : ajout un test souligné en dessous du single select état nommé (Guide des états) , c'est un lien qui ouvre un modal au centre  avec cette template : 
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guide de l'état d'un bien</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: rgba(15, 23, 42, 0.45);
+      color: #1e293b;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .modal-card {
+      background-color: #ffffff;
+      width: 100%;
+      max-width: 720px;
+      border-radius: 12px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.18);
+      padding: 24px 28px 32px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .modal-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #1e293b;
+      line-height: 1.3;
+    }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: #475569;
+      font-size: 1.5rem;
+      line-height: 1;
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .modal-close:hover {
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+
+    .condition-list {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .condition-item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .condition-label {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    .condition-box {
+      background-color: #f1f5f9;
+      color: #475569;
+      font-size: 0.875rem;
+      line-height: 1.45;
+      padding: 12px 16px;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-header">
+      <h2 id="modal-title" class="modal-title">Guide de l'état d'un bien</h2>
+      <button type="button" class="modal-close" aria-label="Fermer">&times;</button>
+    </div>
+
+    <div class="condition-list">
+      <section class="condition-item">
+        <h3 class="condition-label">État neuf</h3>
+        <p class="condition-box">
+          Bien non-utilisé, complet, avec emballage non ouvert et notice(s) d'utilisation.
+        </p>
+      </section>
+
+      <section class="condition-item">
+        <h3 class="condition-label">Très bon état</h3>
+        <p class="condition-box">
+          Bien pas ou peu utilisé, sans aucun défaut ni rayure, complet et en parfait état de fonctionnement.
+        </p>
+      </section>
+
+      <section class="condition-item">
+        <h3 class="condition-label">Bon état</h3>
+        <p class="condition-box">
+          Bien en parfait état de fonctionnement, comportant quelques petits défauts (mentionnés dans l'annonce et visibles sur les photos).
+        </p>
+      </section>
+
+      <section class="condition-item">
+        <h3 class="condition-label">État satisfaisant</h3>
+        <p class="condition-box">
+          Bien en état de fonctionnement correct, comportant des défauts et signes d'usure manifestes (mentionnés dans l'annonce et visibles sur les photos).
+        </p>
+      </section>
+
+      <section class="condition-item">
+        <h3 class="condition-label">Pour pièces</h3>
+        <p class="condition-box">
+          Bien non fonctionnel, pour restauration complète ou récupération de pièces détachées.
+        </p>
+      </section>
+    </div>
+  </div>
+</body>
+</html>
+
+lorsque l'utilisateur clique sur continue , l'étape Décrivez votre bien ! s'affiche .
+
+lorsque l'utilisateur clique sur continue , l'étape Quel est votre prix ? s'affiche .
+
+lorsque l'utilisateur clique sur continue , l'étape Ajoutez des photos s'affiche .
+
+lorsque l'utilisateur clique sur continue , l'étape  Où se situe votre bien ? s'affiche . 
+
+lorsque l'utilisateur clique sur continue , l'étape Vos coordonnées , s'affiche 
+
+après l'étape vos coordonnée on termine le workflow jusqu' à la fin , jusqu' à l'ajout de l'annonce .
+
+est ce que tu peux générer la configuration sql de ce workflow ?
+
+peux tu développer la partie back , front et sql pour assurer le fonctionnement de ce workflow .
+
+
+peux tu assurer l'enregistrement de toute les informations de ce type d'annonce en base de données.
+
+Pour l'étape Décrivez votre bien ! , affiche le bouton génération des description par l'IA .
+
+configure la génération de description par l'IA comme la génération de description pour l'annonce voiture (voir la partie back et front ).
+
+

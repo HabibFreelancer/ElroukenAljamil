@@ -484,6 +484,7 @@
                 </div>
               </div>
               <p class="error-text" *ngIf="fieldErrors[field.fieldKey]">Ce champ est obligatoire.</p>
+              <a *ngIf="field.helperText === 'condition_guide'" class="condition-guide-link" (click)="showConditionGuide = true">Guide des états</a>
             </div>
 
             <!-- Textarea -->
@@ -964,6 +965,38 @@
       <p class="tip-icon">💡</p>
       <p class="tip-title">Votre annonce sera trouvée plus facilement !</p>
       <p class="tip-text">Vous aurez 50% de chances en plus d'être contacté si votre annonce est dans la bonne catégorie.</p>
+    </div>
+  </div>
+
+  <!-- Condition guide modal -->
+  <div class="quit-modal-overlay" *ngIf="showConditionGuide" (click)="showConditionGuide = false">
+    <div class="condition-guide-modal" (click)="$event.stopPropagation()" role="dialog" aria-modal="true">
+      <div class="condition-guide-header">
+        <h2 class="condition-guide-title">Guide de l'état d'un bien</h2>
+        <button type="button" class="condition-guide-close" (click)="showConditionGuide = false" aria-label="Fermer">&times;</button>
+      </div>
+      <div class="condition-list">
+        <section class="condition-item">
+          <h3 class="condition-label">État neuf</h3>
+          <p class="condition-box">Bien non-utilisé, complet, avec emballage non ouvert et notice(s) d'utilisation.</p>
+        </section>
+        <section class="condition-item">
+          <h3 class="condition-label">Très bon état</h3>
+          <p class="condition-box">Bien pas ou peu utilisé, sans aucun défaut ni rayure, complet et en parfait état de fonctionnement.</p>
+        </section>
+        <section class="condition-item">
+          <h3 class="condition-label">Bon état</h3>
+          <p class="condition-box">Bien en parfait état de fonctionnement, comportant quelques petits défauts (mentionnés dans l'annonce et visibles sur les photos).</p>
+        </section>
+        <section class="condition-item">
+          <h3 class="condition-label">État satisfaisant</h3>
+          <p class="condition-box">Bien en état de fonctionnement correct, comportant des défauts et signes d'usure manifestes (mentionnés dans l'annonce et visibles sur les photos).</p>
+        </section>
+        <section class="condition-item">
+          <h3 class="condition-label">Pour pièces</h3>
+          <p class="condition-box">Bien non fonctionnel, pour restauration complète ou récupération de pièces détachées.</p>
+        </section>
+      </div>
     </div>
   </div>
 

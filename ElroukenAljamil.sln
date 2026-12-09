@@ -124,6 +124,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "docs", "docs", "{9553598C-E
 		Service Search - Commande docker.txt = Service Search - Commande docker.txt
 		Structure complète des fichiers Services Messaging .txt = Structure complète des fichiers Services Messaging .txt
 		SuggestQuery  and GetFacetsQuery  in ElasticSearch.txt = SuggestQuery  and GetFacetsQuery  in ElasticSearch.txt
+		Template génération workflow dépot annonce.txt = Template génération workflow dépot annonce.txt
 		Workflow complet Staging and Production for Vault.txt = Workflow complet Staging and Production for Vault.txt
 		étapes execution solution en local pour debuger et tester en local.txt = étapes execution solution en local pour debuger et tester en local.txt
 	EndProjectSection

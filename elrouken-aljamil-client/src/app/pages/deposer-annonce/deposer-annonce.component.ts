@@ -99,6 +99,7 @@ export class DeposerAnnonceComponent implements OnInit {
   showQuitModal = false;
   savingDraft = false;
   showFeedbackModal = false;
+  showConditionGuide = false;
   feedbackStep = 1;
   feedbackRating = '';
 
@@ -797,17 +798,35 @@ export class DeposerAnnonceComponent implements OnInit {
 
   generateDescription(fieldKey: string) {
     this.aiGenerating = true;
-    const context: any = {};
-    for (const key of Object.keys(this.formData)) {
-      if (this.formData[key] && key !== fieldKey) context[key] = this.formData[key];
+    const context: any = { title: this.annonce.title, category: this.annonce.category };
+
+    if (this.isVelosCategory()) {
+      // Map vélos-specific keys to normalized names the AI understands
+      const bikeLabels: { [k: string]: { [v: string]: string } } = {
+        bikeUnivers:   { femme: 'Femme', homme: 'Homme', enfant: 'Enfant', mixte: 'Mixte' },
+        bikeType:      { enfant: 'Enfant', vtt: 'VTT', loisirs_vtc: 'Vélo de loisirs / VTC', route: 'Vélo de route', bmx: 'BMX', electrique: 'Vélo électrique', pliant: 'Vélo pliant', ville: 'Vélo de ville', cargo: 'Vélo cargo', pignon_fixe: 'Pignon fixe', tandem: 'Tandem', hollandais: 'Vélo hollandais', fatbike: 'Fatbike', adolescent: 'Adolescent', triathlon: 'Vélo de triathlon', autre: 'Autre' },
+        bikeSize:      { xs: 'XS', s: 'S', m: 'M', l: 'L', xl: 'XL' },
+        bikeWheelSize: { '10': '10"', '12': '12"', '16': '16"', '18': '18"', '20': '20"', '22': '22"', '24': '24"', '26': '26"', '27_5': '27,5"', '28': '28"', '29': '29"', autre: 'Autre' },
+        bikeBrand:     { sans_marque: 'Sans marque', autre: 'Autre' },
+        bikeColor:     { beige: 'Beige', blanc: 'Blanc', bleu: 'Bleu', gris: 'Gris', jaune: 'Jaune', marron: 'Marron', multicolore: 'Multicolore', noir: 'Noir', orange: 'Orange', rose: 'Rose', rouge: 'Rouge', vert: 'Vert', violet: 'Violet', autre: 'Autre' },
+        bikeCondition: { neuf: 'État neuf', tres_bon: 'Très bon état', bon: 'Bon état', satisfaisant: 'État satisfaisant', pieces: 'Pour pièces' }
+      };
+      const keyMap: { [k: string]: string } = { bikeUnivers: 'univers', bikeType: 'type', bikeSize: 'taille_cadre', bikeWheelSize: 'taille_roue', bikeBrand: 'marque', bikeColor: 'couleur', bikeCondition: 'etat' };
+      for (const [fk, ck] of Object.entries(keyMap)) {
+        const raw = this.formData[fk];
+        if (raw) context[ck] = bikeLabels[fk]?.[raw] ?? raw;
+      }
+    } else {
+      for (const key of Object.keys(this.formData)) {
+        if (this.formData[key] && key !== fieldKey) context[key] = this.formData[key];
+      }
     }
-    context.title = this.annonce.title;
-    context.category = this.annonce.category;
 
     this.http.post<any>(`${this.apiUrl}/ai/generate-description`, context).subscribe({
       next: (res) => {
         this.aiGenerating = false;
         if (res && res.description) this.formData[fieldKey] = res.description;
+        else this.formData[fieldKey] = this.buildFallbackDescription();
       },
       error: () => {
         this.aiGenerating = false;
@@ -817,6 +836,9 @@ export class DeposerAnnonceComponent implements OnInit {
   }
 
   private buildFallbackDescription(): string {
+    if (this.isVelosCategory()) {
+      return this.buildVelosFallbackDescription();
+    }
     const brand = this.formData['brand'] || '';
     const model = this.formData['model'] || '';
     const year = this.formData['year'] || '';
@@ -880,6 +902,68 @@ export class DeposerAnnonceComponent implements OnInit {
     }
 
     desc += `\nN'h\u00e9sitez pas \u00e0 me contacter pour plus d'informations ou pour convenir d'un essai !`;
+    return desc;
+  }
+
+  private buildVelosFallbackDescription(): string {
+    const univers  = this.formData['bikeUnivers']   || '';
+    const type     = this.formData['bikeType']      || '';
+    const size     = this.formData['bikeSize']      || '';
+    const wheel    = this.formData['bikeWheelSize'] || '';
+    const brand    = this.formData['bikeBrand']     || '';
+    const color    = this.formData['bikeColor']     || '';
+    const cond     = this.formData['bikeCondition'] || '';
+
+    const typeLabels: { [k: string]: string } = {
+      enfant: 'Enfant', vtt: 'VTT', loisirs_vtc: 'Vélo de loisirs / VTC',
+      route: 'Vélo de route', bmx: 'BMX', electrique: 'Vélo électrique',
+      pliant: 'Vélo pliant', ville: 'Vélo de ville', cargo: 'Vélo cargo',
+      pignon_fixe: 'Pignon fixe', tandem: 'Tandem', hollandais: 'Vélo hollandais',
+      fatbike: 'Fatbike', adolescent: 'Adolescent', triathlon: 'Vélo de triathlon', autre: 'Autre'
+    };
+    const condLabels: { [k: string]: string } = {
+      neuf: 'état neuf', tres_bon: 'très bon état',
+      bon: 'bon état', satisfaisant: 'état satisfaisant', pieces: 'pour pièces'
+    };
+    const wheelLabels: { [k: string]: string } = {
+      '10': '10"', '12': '12"', '16': '16"', '18': '18"', '20': '20"',
+      '22': '22"', '24': '24"', '26': '26"', '27_5': '27,5"', '28': '28"', '29': '29"'
+    };
+    const colorLabels: { [k: string]: string } = {
+      beige: 'beige', blanc: 'blanc', bleu: 'bleu', gris: 'gris', jaune: 'jaune',
+      marron: 'marron', multicolore: 'multicolore', noir: 'noir', orange: 'orange',
+      rose: 'rose', rouge: 'rouge', vert: 'vert', violet: 'violet', autre: 'autre'
+    };
+    const brandLabels: { [k: string]: string } = {
+      bh: 'BH', bianchi: 'Bianchi', bmc: 'BMC', brompton: 'Brompton', cannondale: 'Cannondale',
+      canyon: 'Canyon', cervelo: 'Cervélo', cube: 'Cube', decathlon_btwin: 'Decathlon / Btwin',
+      elops: 'Elops', focus: 'Focus', gazelle: 'Gazelle', giant: 'Giant', gitane: 'Gitane',
+      haibike: 'Haibike', kalkhoff: 'Kalkhoff', lapierre: 'Lapierre', look: 'Look',
+      mc_sunn: 'MC / Sunn', merida: 'Merida', moustache: 'Moustache', nakamura: 'Nakamura',
+      orbea: 'Orbea', peugeot_cycles: 'Peugeot Cycles', raleigh: 'Raleigh',
+      riverside: 'Riverside', rockrider: 'Rockrider', scott: 'Scott', specialized: 'Specialized',
+      trek: 'Trek', triban: 'Triban', van_rysel: 'Van Rysel', sans_marque: '', autre: ''
+    };
+
+    const typeLabel  = typeLabels[type]   || type;
+    const condLabel  = condLabels[cond]   || cond;
+    const wheelLabel = wheelLabels[wheel] || wheel;
+    const colorLabel = colorLabels[color] || color;
+    const brandLabel = brandLabels[brand] ?? brand;
+
+    let desc = 'Je vends mon v\u00e9lo';
+    if (brandLabel) desc += ' ' + brandLabel;
+    if (typeLabel)  desc += ' (' + typeLabel + ')';
+    if (condLabel)  desc += ' en ' + condLabel;
+    desc += '.\n';
+    if (univers)    desc += '- Univers : ' + univers.charAt(0).toUpperCase() + univers.slice(1) + '\n';
+    if (typeLabel)  desc += '- Type : ' + typeLabel + '\n';
+    if (brandLabel) desc += '- Marque : ' + brandLabel + '\n';
+    if (size)       desc += '- Taille cadre : ' + size.toUpperCase() + '\n';
+    if (wheelLabel) desc += '- Taille de roue : ' + wheelLabel + '\n';
+    if (colorLabel) desc += '- Couleur : ' + colorLabel.charAt(0).toUpperCase() + colorLabel.slice(1) + '\n';
+    if (condLabel)  desc += '- \u00c9tat : ' + condLabel.charAt(0).toUpperCase() + condLabel.slice(1) + '\n';
+    desc += '\nN\'h\u00e9sitez pas \u00e0 me contacter pour plus d\'informations ou pour convenir d\'un rendez-vous !';
     return desc;
   }
 
@@ -1178,6 +1262,11 @@ export class DeposerAnnonceComponent implements OnInit {
 
   isColocationCategory(): boolean {
     return this.annonce.category.toLowerCase().includes('coloc');
+  }
+
+  isVelosCategory(): boolean {
+    const cat = this.normalizeStr(this.annonce.category);
+    return cat.includes('velo') || cat.includes('velos');
   }
 
   getPropertyTypeIcon(value: string): string {

@@ -26,24 +26,20 @@ public class AiDescriptionService : IAiDescriptionService
 
         try
         {
-            // Appel � l'infrastructure avec propagation du token d'annulation
             var description = await _huggingFaceService.CallHuggingFaceAsync(prompt, ct);
             if (!string.IsNullOrWhiteSpace(description))
-            {
                 return description;
-            }
         }
         catch (OperationCanceledException)
         {
-            _logger.LogInformation("La g�n�ration de la description par l'IA a �t� annul�e.");
+            _logger.LogInformation("La generation de la description par l'IA a ete annulee.");
             throw;
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Erreur lors de l'appel � Hugging Face. Bascule sur le m�canisme de fallback.");
+            _logger.LogWarning(ex, "Erreur lors de l'appel a Hugging Face. Bascule sur le mecanisme de fallback.");
         }
 
-        // Fallback: g�n�ration locale bas�e sur les templates
         return GenerateFallback(context);
     }
 
@@ -59,76 +55,108 @@ public class AiDescriptionService : IAiDescriptionService
         var normalized = category.ToLowerInvariant().Normalize(System.Text.NormalizationForm.FormD);
         normalized = new string(normalized.Where(c => System.Globalization.CharUnicodeInfo.GetUnicodeCategory(c) != System.Globalization.UnicodeCategory.NonSpacingMark).ToArray());
 
-        var isVehicule = normalized.Contains("vehicules") || normalized.Contains("voiture") || normalized.Contains("moto");
-        var isImmobilier = !isVehicule && (normalized.Contains("immobilier") || normalized.Contains("immobili"));
+        var isVelo         = normalized.Contains("velo") || normalized.Contains("velos");
+        var isVehicule     = !isVelo && (normalized.Contains("vehicules") || normalized.Contains("voiture") || normalized.Contains("moto"));
+        var isImmobilier   = !isVelo && !isVehicule && (normalized.Contains("immobilier") || normalized.Contains("immobili"));
         var isBureauCommerce = normalized.Contains("bureau") || normalized.Contains("commerce");
 
-        if (isVehicule) return GenerateFallbackVehicule(context);
+        if (isVelo)          return GenerateFallbackVelo(context);
+        if (isVehicule)      return GenerateFallbackVehicule(context);
         if (isBureauCommerce) return GenerateFallbackBureauCommerce(context);
-        if (isImmobilier) return GenerateFallbackImmobilier(context, propertyType);
+        if (isImmobilier)    return GenerateFallbackImmobilier(context, propertyType);
         return GenerateFallbackDescription(context);
+    }
+
+    private string GenerateFallbackVelo(JsonElement context)
+    {
+        var sb = new StringBuilder();
+        var marque      = GetValue(context, "marque")       ?? "";
+        var type        = GetValue(context, "type")         ?? "";
+        var univers     = GetValue(context, "univers")      ?? "";
+        var tailleCadre = GetValue(context, "taille_cadre") ?? "";
+        var tailleRoue  = GetValue(context, "taille_roue")  ?? "";
+        var couleur     = GetValue(context, "couleur")      ?? "";
+        var etat        = GetValue(context, "etat")         ?? "";
+
+        sb.Append("Je vends mon velo");
+        if (!string.IsNullOrEmpty(marque) && marque != "Sans marque" && marque != "Autre")
+            sb.Append($" {marque}");
+        if (!string.IsNullOrEmpty(type))
+            sb.Append($" ({type})");
+        if (!string.IsNullOrEmpty(etat))
+            sb.Append($" en {etat.ToLower()}");
+        sb.AppendLine(".");
+        if (!string.IsNullOrEmpty(univers))     sb.AppendLine($"- Univers : {univers}");
+        if (!string.IsNullOrEmpty(type))        sb.AppendLine($"- Type : {type}");
+        if (!string.IsNullOrEmpty(marque))      sb.AppendLine($"- Marque : {marque}");
+        if (!string.IsNullOrEmpty(tailleCadre)) sb.AppendLine($"- Taille cadre : {tailleCadre}");
+        if (!string.IsNullOrEmpty(tailleRoue))  sb.AppendLine($"- Taille de roue : {tailleRoue}");
+        if (!string.IsNullOrEmpty(couleur))     sb.AppendLine($"- Couleur : {couleur}");
+        if (!string.IsNullOrEmpty(etat))        sb.AppendLine($"- Etat : {etat}");
+        sb.AppendLine("\nN'hesitez pas a me contacter pour plus d'informations ou pour convenir d'un rendez-vous !");
+        return sb.ToString().Trim();
     }
 
     private string GenerateFallbackVehicule(JsonElement context)
     {
         var sb = new StringBuilder();
-        var brand       = GetValue(context, "brand") ?? "";
-        var model       = GetValue(context, "model") ?? "";
-        var year        = GetValue(context, "year") ?? "";
-        var fuel        = GetValue(context, "fuel") ?? "";
-        var mileage     = GetValue(context, "mileage") ?? "";
-        var gearbox     = GetValue(context, "gearbox") ?? "";
-        var dinPower    = GetValue(context, "dinPower") ?? "";
-        var fiscalPower = GetValue(context, "fiscalPower") ?? "";
-        var vehicleType = GetValue(context, "vehicleType") ?? "";
-        var seats       = GetValue(context, "seats") ?? "";
-        var doors       = GetValue(context, "doors") ?? "";
-        var color       = GetValue(context, "color") ?? "";
-        var techControl = GetValue(context, "technicalControl") ?? "";
-        var cylindree   = GetValue(context, "cylindree") ?? "";
-        var motoType    = GetValue(context, "motoType") ?? "";
-        var license     = GetValue(context, "license") ?? "";
+        var brand       = GetValue(context, "brand")            ?? "";
+        var model       = GetValue(context, "model")            ?? "";
+        var year        = GetValue(context, "year")             ?? "";
+        var fuel        = GetValue(context, "fuel")             ?? "";
+        var mileage     = GetValue(context, "mileage")          ?? "";
+        var gearbox     = GetValue(context, "gearbox")          ?? "";
+        var dinPower    = GetValue(context, "dinPower")          ?? "";
+        var fiscalPower = GetValue(context, "fiscalPower")       ?? "";
+        var vehicleType = GetValue(context, "vehicleType")       ?? "";
+        var seats       = GetValue(context, "seats")             ?? "";
+        var doors       = GetValue(context, "doors")             ?? "";
+        var color       = GetValue(context, "color")             ?? "";
+        var techControl = GetValue(context, "technicalControl")  ?? "";
+        var cylindree   = GetValue(context, "cylindree")         ?? "";
+        var motoType    = GetValue(context, "motoType")          ?? "";
+        var license     = GetValue(context, "license")           ?? "";
 
         var isMoto = !string.IsNullOrEmpty(cylindree) || !string.IsNullOrEmpty(motoType);
 
         if (isMoto)
         {
             sb.Append($"Je vends ma {brand} {model}".Trim());
-            if (!string.IsNullOrEmpty(year)) sb.Append($" de {year}");
+            if (!string.IsNullOrEmpty(year))    sb.Append($" de {year}");
             if (!string.IsNullOrEmpty(mileage)) sb.Append($" avec seulement {mileage} km au compteur");
             sb.AppendLine(".");
-            if (!string.IsNullOrEmpty(brand))       sb.AppendLine($"- Marque : {brand}");
-            if (!string.IsNullOrEmpty(model))       sb.AppendLine($"- Modèle : {model}");
-            if (!string.IsNullOrEmpty(year))        sb.AppendLine($"- Année : {year}");
-            if (!string.IsNullOrEmpty(mileage))     sb.AppendLine($"- Kilométrage : {mileage} km");
-            if (!string.IsNullOrEmpty(cylindree))   sb.AppendLine($"- Cylindrée : {cylindree}");
-            if (!string.IsNullOrEmpty(motoType))    sb.AppendLine($"- Type : {motoType}");
-            if (!string.IsNullOrEmpty(color))       sb.AppendLine($"- Couleur : {color}");
-            if (!string.IsNullOrEmpty(license))     sb.AppendLine($"- Permis : {license}");
+            if (!string.IsNullOrEmpty(brand))     sb.AppendLine($"- Marque : {brand}");
+            if (!string.IsNullOrEmpty(model))     sb.AppendLine($"- Modele : {model}");
+            if (!string.IsNullOrEmpty(year))      sb.AppendLine($"- Annee : {year}");
+            if (!string.IsNullOrEmpty(mileage))   sb.AppendLine($"- Kilometrage : {mileage} km");
+            if (!string.IsNullOrEmpty(cylindree)) sb.AppendLine($"- Cylindree : {cylindree}");
+            if (!string.IsNullOrEmpty(motoType))  sb.AppendLine($"- Type : {motoType}");
+            if (!string.IsNullOrEmpty(color))     sb.AppendLine($"- Couleur : {color}");
+            if (!string.IsNullOrEmpty(license))   sb.AppendLine($"- Permis : {license}");
         }
         else
         {
             sb.Append($"Je vends mon {brand} {model}".Trim());
-            if (!string.IsNullOrEmpty(year)) sb.Append($" de {year}");
+            if (!string.IsNullOrEmpty(year))        sb.Append($" de {year}");
             if (!string.IsNullOrEmpty(vehicleType)) sb.Append($", un {vehicleType} spacieux et confortable");
-            if (!string.IsNullOrEmpty(mileage)) sb.Append($" avec seulement {mileage} km au compteur");
+            if (!string.IsNullOrEmpty(mileage))     sb.Append($" avec seulement {mileage} km au compteur");
             sb.AppendLine(".");
             if (!string.IsNullOrEmpty(brand))       sb.AppendLine($"- Marque : {brand}");
-            if (!string.IsNullOrEmpty(model))       sb.AppendLine($"- Modèle : {model}");
-            if (!string.IsNullOrEmpty(year))        sb.AppendLine($"- Année : {year}");
-            if (!string.IsNullOrEmpty(mileage))     sb.AppendLine($"- Kilométrage : {mileage} km");
+            if (!string.IsNullOrEmpty(model))       sb.AppendLine($"- Modele : {model}");
+            if (!string.IsNullOrEmpty(year))        sb.AppendLine($"- Annee : {year}");
+            if (!string.IsNullOrEmpty(mileage))     sb.AppendLine($"- Kilometrage : {mileage} km");
             if (!string.IsNullOrEmpty(dinPower))    sb.AppendLine($"- Motorisation : {dinPower} Ch");
             if (!string.IsNullOrEmpty(fuel))        sb.AppendLine($"- Carburant : {fuel}");
-            if (!string.IsNullOrEmpty(gearbox))     sb.AppendLine($"- Boîte de vitesses : {gearbox}");
+            if (!string.IsNullOrEmpty(gearbox))     sb.AppendLine($"- Boite de vitesses : {gearbox}");
             if (!string.IsNullOrEmpty(color))       sb.AppendLine($"- Couleur : {color}");
-            if (!string.IsNullOrEmpty(vehicleType)) sb.AppendLine($"- Type de véhicule : {vehicleType}");
-            if (!string.IsNullOrEmpty(seats))       sb.AppendLine($"- Nombre de sièges : {seats}");
+            if (!string.IsNullOrEmpty(vehicleType)) sb.AppendLine($"- Type de vehicule : {vehicleType}");
+            if (!string.IsNullOrEmpty(seats))       sb.AppendLine($"- Nombre de sieges : {seats}");
             if (!string.IsNullOrEmpty(doors))       sb.AppendLine($"- Nombre de portes : {doors}");
             if (!string.IsNullOrEmpty(fiscalPower)) sb.AppendLine($"- Puissance fiscale : {fiscalPower} CV");
-            if (!string.IsNullOrEmpty(techControl)) sb.AppendLine($"- Contrôle technique : Valide jusqu'en {techControl}");
+            if (!string.IsNullOrEmpty(techControl)) sb.AppendLine($"- Controle technique : Valide jusqu'en {techControl}");
         }
 
-        sb.AppendLine("\nN'hésitez pas à me contacter pour plus d'informations ou pour convenir d'un essai !");
+        sb.AppendLine("\nN'hesitez pas a me contacter pour plus d'informations ou pour convenir d'un essai !");
         return sb.ToString().Trim();
     }
 
@@ -138,28 +166,27 @@ public class AiDescriptionService : IAiDescriptionService
         var surface = GetValue(context, "surface") ?? "";
         var address = GetValue(context, "address") ?? "";
 
-        sb.Append(!string.IsNullOrEmpty(surface) ? $"Bien de {surface} m� � vendre" : "Bien � vendre");
-        if (!string.IsNullOrEmpty(address)) sb.Append($" � {address}");
+        sb.Append(!string.IsNullOrEmpty(surface) ? $"Bien de {surface} m2 a vendre" : "Bien a vendre");
+        if (!string.IsNullOrEmpty(address)) sb.Append($" a {address}");
         sb.AppendLine(".");
-        sb.AppendLine("N'h�sitez pas � me contacter pour plus d'informations !");
-
+        sb.AppendLine("N'hesitez pas a me contacter pour plus d'informations !");
         return sb.ToString().Trim();
     }
 
     private string GenerateFallbackImmobilier(JsonElement context, string propertyType)
     {
         var sb = new StringBuilder();
-        var surface = GetValue(context, "surface") ?? "";
-        var rooms = GetValue(context, "rooms") ?? "";
+        var surface  = GetValue(context, "surface")  ?? "";
+        var rooms    = GetValue(context, "rooms")    ?? "";
         var bedrooms = GetValue(context, "bedrooms") ?? "";
-        var address = GetValue(context, "address") ?? "";
+        var address  = GetValue(context, "address")  ?? "";
 
-        sb.Append(!string.IsNullOrEmpty(surface) ? $"Belle propri�t� de {surface} m�" : "Beau bien immobilier");
-        if (!string.IsNullOrEmpty(address)) sb.Append($" situ�e � {address}");
+        sb.Append(!string.IsNullOrEmpty(surface) ? $"Belle propriete de {surface} m2" : "Beau bien immobilier");
+        if (!string.IsNullOrEmpty(address)) sb.Append($" situee a {address}");
         sb.AppendLine(".");
-        if (!string.IsNullOrEmpty(rooms)) sb.AppendLine($"Il comprend {rooms} pi�ces" + (!string.IsNullOrEmpty(bedrooms) ? $" dont {bedrooms} chambre(s)" : "") + ".");
-        sb.AppendLine("N'h�sitez pas � me contacter pour organiser une visite.");
-
+        if (!string.IsNullOrEmpty(rooms))
+            sb.AppendLine($"Il comprend {rooms} pieces" + (!string.IsNullOrEmpty(bedrooms) ? $" dont {bedrooms} chambre(s)" : "") + ".");
+        sb.AppendLine("N'hesitez pas a me contacter pour organiser une visite.");
         return sb.ToString().Trim();
     }
 
@@ -169,11 +196,10 @@ public class AiDescriptionService : IAiDescriptionService
         var surface = GetValue(context, "surface") ?? "";
         var address = GetValue(context, "address") ?? "";
 
-        sb.Append(!string.IsNullOrEmpty(surface) ? $"Local professionnel de {surface} m�" : "Local professionnel");
-        if (!string.IsNullOrEmpty(address)) sb.Append($" � {address}");
+        sb.Append(!string.IsNullOrEmpty(surface) ? $"Local professionnel de {surface} m2" : "Local professionnel");
+        if (!string.IsNullOrEmpty(address)) sb.Append($" a {address}");
         sb.AppendLine(".");
-        sb.AppendLine("Id�al pour investisseur ou activit� professionnelle. Contactez-nous pour plus de d�tails.");
-
+        sb.AppendLine("Ideal pour investisseur ou activite professionnelle. Contactez-nous pour plus de details.");
         return sb.ToString().Trim();
     }
 
@@ -183,53 +209,57 @@ public class AiDescriptionService : IAiDescriptionService
 
     private string BuildPrompt(JsonElement context)
     {
-        var category = GetValue(context, "category") ?? "";
+        var category     = GetValue(context, "category")     ?? "";
         var propertyType = GetValue(context, "propertyType") ?? "";
 
-        var isImmobilier = category.Contains("immobilier", StringComparison.OrdinalIgnoreCase) || category.Contains("immobili", StringComparison.OrdinalIgnoreCase);
-        var isBureauCommerce = category.Contains("bureau", StringComparison.OrdinalIgnoreCase) || category.Contains("commerce", StringComparison.OrdinalIgnoreCase);
+        var isVelo           = category.Contains("velo", StringComparison.OrdinalIgnoreCase)
+                            || category.Contains("v\u00e9lo", StringComparison.OrdinalIgnoreCase);
+        var isImmobilier     = !isVelo && (category.Contains("immobilier", StringComparison.OrdinalIgnoreCase)
+                            || category.Contains("immobili", StringComparison.OrdinalIgnoreCase));
+        var isBureauCommerce = category.Contains("bureau", StringComparison.OrdinalIgnoreCase)
+                            || category.Contains("commerce", StringComparison.OrdinalIgnoreCase);
 
+        if (isVelo)           return BuildVeloPrompt(context);
         if (isBureauCommerce) return BuildBureauCommercePrompt(context);
-        if (isImmobilier) return BuildImmobilierPrompt(context, propertyType);
+        if (isImmobilier)     return BuildImmobilierPrompt(context, propertyType);
 
         var sb = new StringBuilder();
-        sb.AppendLine("G�n�re une description d'annonce de vente en fran�ais en te basant sur ces informations :");
-
+        sb.AppendLine("Genere une description d'annonce de vente en francais en te basant sur ces informations :");
         foreach (var prop in context.EnumerateObject())
-        {
             sb.AppendLine($"- {prop.Name}: {prop.Value}");
-        }
+        sb.AppendLine("\nReponds UNIQUEMENT avec la description generee, sans commentaire.");
+        return sb.ToString();
+    }
 
-        sb.AppendLine("\nR�ponds UNIQUEMENT avec la description g�n�r�e, sans commentaire.");
+    private string BuildVeloPrompt(JsonElement context)
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine("Genere une description d'annonce de vente de velo en francais, style naturel et accrocheur.");
+        sb.AppendLine("Voici les caracteristiques du velo :");
+        foreach (var prop in context.EnumerateObject())
+            sb.AppendLine($"- {prop.Name}: {prop.Value}");
+        sb.AppendLine("\nReponds UNIQUEMENT avec la description generee, sans commentaire.");
         return sb.ToString();
     }
 
     private string BuildImmobilierPrompt(JsonElement context, string propertyType)
     {
         var sb = new StringBuilder();
-        sb.AppendLine($"G�n�re une description d'annonce immobili�re pour un(e) {propertyType} en fran�ais, style professionnel et attractif.");
+        sb.AppendLine($"Genere une description d'annonce immobiliere pour un(e) {propertyType} en francais, style professionnel et attractif.");
         sb.AppendLine("Voici les informations du bien :");
-
         foreach (var prop in context.EnumerateObject())
-        {
             sb.AppendLine($"- {prop.Name}: {prop.Value}");
-        }
-
-        sb.AppendLine("\nR�ponds UNIQUEMENT avec la description g�n�r�e.");
+        sb.AppendLine("\nReponds UNIQUEMENT avec la description generee.");
         return sb.ToString();
     }
 
     private string BuildBureauCommercePrompt(JsonElement context)
     {
         var sb = new StringBuilder();
-        sb.AppendLine("G�n�re une description d'annonce pour un local de type bureau ou commerce en fran�ais.");
-
+        sb.AppendLine("Genere une description d'annonce pour un local de type bureau ou commerce en francais.");
         foreach (var prop in context.EnumerateObject())
-        {
             sb.AppendLine($"- {prop.Name}: {prop.Value}");
-        }
-
-        sb.AppendLine("\nR�ponds UNIQUEMENT avec la description g�n�r�e.");
+        sb.AppendLine("\nReponds UNIQUEMENT avec la description generee.");
         return sb.ToString();
     }
 
@@ -241,9 +271,9 @@ public class AiDescriptionService : IAiDescriptionService
             {
                 JsonValueKind.String => prop.GetString(),
                 JsonValueKind.Number => prop.GetDecimal().ToString(),
-                JsonValueKind.True => "Oui",
-                JsonValueKind.False => "Non",
-                _ => prop.ToString()
+                JsonValueKind.True   => "Oui",
+                JsonValueKind.False  => "Non",
+                _                   => prop.ToString()
             };
         }
         return null;
