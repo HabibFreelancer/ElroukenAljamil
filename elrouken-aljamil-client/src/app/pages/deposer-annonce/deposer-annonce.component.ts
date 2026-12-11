@@ -800,7 +800,15 @@ export class DeposerAnnonceComponent implements OnInit {
     this.aiGenerating = true;
     const context: any = { title: this.annonce.title, category: this.annonce.category };
 
-    if (this.isBtpChantierCategory()) {
+    if (this.isPoidsLourdsCategory()) {
+      const typeLabels: { [k: string]: string } = {
+        camion: 'Camion', bus: 'Bus', tracteur_routier: 'Tracteur routier',
+        remorque: 'Remorque', semi_remorque: 'Semi remorque',
+        piece_accessoire: 'Pi\u00e8ce d\u00e9tach\u00e9e & accessoire', autres: 'Autres'
+      };
+      const raw = this.formData['plType'] || '';
+      if (raw) context['type'] = typeLabels[raw] ?? raw;
+    } else if (this.isBtpChantierCategory()) {
       const typeLabels: { [k: string]: string } = {
         bulldozer: 'Bulldozer', chargeuse: 'Chargeuse', grues: 'Grues', pelle: 'Pelle',
         piece_accessoire: 'Pi\u00e8ce d\u00e9tach\u00e9e & accessoire', tombereau: 'Tombereau',
@@ -871,6 +879,9 @@ export class DeposerAnnonceComponent implements OnInit {
   }
 
   private buildFallbackDescription(): string {
+    if (this.isPoidsLourdsCategory()) {
+      return this.buildPoidsLourdsFallbackDescription();
+    }
     if (this.isBtpChantierCategory()) {
       return this.buildBtpChantierFallbackDescription();
     }
@@ -946,6 +957,24 @@ export class DeposerAnnonceComponent implements OnInit {
     }
 
     desc += `\nN'h\u00e9sitez pas \u00e0 me contacter pour plus d'informations ou pour convenir d'un essai !`;
+    return desc;
+  }
+
+  private buildPoidsLourdsFallbackDescription(): string {
+    const typeLabels: { [k: string]: string } = {
+      camion: 'Camion', bus: 'Bus', tracteur_routier: 'Tracteur routier',
+      remorque: 'Remorque', semi_remorque: 'Semi remorque',
+      piece_accessoire: 'Pi\u00e8ce d\u00e9tach\u00e9e & accessoire', autres: 'Autres'
+    };
+    const raw       = this.formData['plType'] || '';
+    const typeLabel = typeLabels[raw] || raw;
+
+    let desc = 'Je vends';
+    if (typeLabel) desc += ' ' + typeLabel;
+    else desc += ' un poids lourd';
+    desc += '.\n';
+    if (typeLabel) desc += '- Type : ' + typeLabel + '\n';
+    desc += '\nN\'h\u00e9sitez pas \u00e0 me contacter pour plus d\'informations !';
     return desc;
   }
 
@@ -1423,6 +1452,16 @@ export class DeposerAnnonceComponent implements OnInit {
   isBtpChantierCategory(): boolean {
     const cat = this.normalizeStr(this.annonce.category);
     return cat.includes('btp') || (cat.includes('chantier') && cat.includes('oeuvre'));
+  }
+
+  isPoidsLourdsCategory(): boolean {
+    const cat = this.normalizeStr(this.annonce.category);
+    return cat.includes('poids') && cat.includes('lourd');
+  }
+
+  isManutentionCategory(): boolean {
+    const cat = this.normalizeStr(this.annonce.category);
+    return cat.includes('manutention') || cat.includes('levage');
   }
 
   getPropertyTypeIcon(value: string): string {

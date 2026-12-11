@@ -60,7 +60,9 @@ public class AiDescriptionService : IAiDescriptionService
 
         var isServiceRep  = normalized.Contains("service") && normalized.Contains("reparation");
         var isBtpChantier = normalized.Contains("btp") || (normalized.Contains("chantier") && normalized.Contains("oeuvre"));
-        if (isServiceRep || isBtpChantier) return string.Empty;
+        var isPoidsLourds = normalized.Contains("poids") && normalized.Contains("lourd");
+        var isManutention = normalized.Contains("manutention") || normalized.Contains("levage");
+        if (isServiceRep || isBtpChantier || isPoidsLourds || isManutention) return string.Empty;
 
         var isEquipVelo      = normalized.Contains("equipements") && normalized.Contains("velo");
         var isVelo           = !isEquipVelo && (normalized.Contains("velo") || normalized.Contains("velos"));
@@ -277,7 +279,12 @@ public class AiDescriptionService : IAiDescriptionService
         var isBtpChantier   = category.Contains("btp", StringComparison.OrdinalIgnoreCase)
                             || (category.Contains("chantier", StringComparison.OrdinalIgnoreCase)
                             && category.Contains("oeuvre", StringComparison.OrdinalIgnoreCase));
-        if (isServiceRep || isBtpChantier) return string.Empty;
+        var isPoidsLourds   = category.Contains("poids", StringComparison.OrdinalIgnoreCase)
+                            && (category.Contains("lourd", StringComparison.OrdinalIgnoreCase)
+                            || category.Contains("lourds", StringComparison.OrdinalIgnoreCase));
+        var isManutention   = category.Contains("manutention", StringComparison.OrdinalIgnoreCase)
+                            || category.Contains("levage", StringComparison.OrdinalIgnoreCase);
+        if (isServiceRep || isBtpChantier || isPoidsLourds || isManutention) return string.Empty;
 
         var isEquipVelo      = (category.Contains("equipements", StringComparison.OrdinalIgnoreCase)
                             || category.Contains("\u00e9quipements", StringComparison.OrdinalIgnoreCase))
