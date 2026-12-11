@@ -62,7 +62,8 @@ public class AiDescriptionService : IAiDescriptionService
         var isBtpChantier = normalized.Contains("btp") || (normalized.Contains("chantier") && normalized.Contains("oeuvre"));
         var isPoidsLourds = normalized.Contains("poids") && normalized.Contains("lourd");
         var isManutention = normalized.Contains("manutention") || normalized.Contains("levage");
-        if (isServiceRep || isBtpChantier || isPoidsLourds || isManutention) return string.Empty;
+        var isIndustriel  = normalized.Contains("industriel");
+        if (isServiceRep || isBtpChantier || isPoidsLourds || isManutention || isIndustriel) return string.Empty;
 
         var isEquipVelo      = normalized.Contains("equipements") && normalized.Contains("velo");
         var isVelo           = !isEquipVelo && (normalized.Contains("velo") || normalized.Contains("velos"));
@@ -284,7 +285,8 @@ public class AiDescriptionService : IAiDescriptionService
                             || category.Contains("lourds", StringComparison.OrdinalIgnoreCase));
         var isManutention   = category.Contains("manutention", StringComparison.OrdinalIgnoreCase)
                             || category.Contains("levage", StringComparison.OrdinalIgnoreCase);
-        if (isServiceRep || isBtpChantier || isPoidsLourds || isManutention) return string.Empty;
+        var isIndustriel    = category.Contains("industriel", StringComparison.OrdinalIgnoreCase);
+        if (isServiceRep || isBtpChantier || isPoidsLourds || isManutention || isIndustriel) return string.Empty;
 
         var isEquipVelo      = (category.Contains("equipements", StringComparison.OrdinalIgnoreCase)
                             || category.Contains("\u00e9quipements", StringComparison.OrdinalIgnoreCase))

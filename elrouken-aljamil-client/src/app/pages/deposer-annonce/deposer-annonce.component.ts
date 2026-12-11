@@ -1464,6 +1464,11 @@ export class DeposerAnnonceComponent implements OnInit {
     return cat.includes('manutention') || cat.includes('levage');
   }
 
+  isEquipementIndustrielCategory(): boolean {
+    const cat = this.normalizeStr(this.annonce.category);
+    return cat.includes('industriel');
+  }
+
   getPropertyTypeIcon(value: string): string {
     const icons: { [key: string]: string } = {
       maison:      'fa-solid fa-house',
