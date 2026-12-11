@@ -1469,6 +1469,11 @@ export class DeposerAnnonceComponent implements OnInit {
     return cat.includes('industriel');
   }
 
+  isRestaurantHotelCategory(): boolean {
+    const cat = this.normalizeStr(this.annonce.category);
+    return cat.includes('restaurant');
+  }
+
   getPropertyTypeIcon(value: string): string {
     const icons: { [key: string]: string } = {
       maison:      'fa-solid fa-house',

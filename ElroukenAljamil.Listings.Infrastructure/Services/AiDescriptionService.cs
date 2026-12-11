@@ -63,21 +63,24 @@ public class AiDescriptionService : IAiDescriptionService
         var isPoidsLourds = normalized.Contains("poids") && normalized.Contains("lourd");
         var isManutention = normalized.Contains("manutention") || normalized.Contains("levage");
         var isIndustriel  = normalized.Contains("industriel");
-        if (isServiceRep || isBtpChantier || isPoidsLourds || isManutention || isIndustriel) return string.Empty;
+        var isRestaurant  = normalized.Contains("restaurant");
+        if (isServiceRep || isBtpChantier || isPoidsLourds || isManutention || isIndustriel || isRestaurant) return string.Empty;
 
-        var isEquipVelo      = normalized.Contains("equipements") && normalized.Contains("velo");
-        var isVelo           = !isEquipVelo && (normalized.Contains("velo") || normalized.Contains("velos"));
-        var isVehicule       = !isEquipVelo && !isVelo && (normalized.Contains("vehicules") || normalized.Contains("voiture") || normalized.Contains("moto"));
-        var isImmobilier     = !isEquipVelo && !isVelo && !isVehicule && (normalized.Contains("immobilier") || normalized.Contains("immobili"));
-        var isBureauCommerce = normalized.Contains("bureau") || normalized.Contains("commerce");
-        var isMaterielAgri   = normalized.Contains("materiel") && normalized.Contains("agri");
+        var isEquipVelo          = normalized.Contains("equipements") && normalized.Contains("velo");
+        var isVelo               = !isEquipVelo && (normalized.Contains("velo") || normalized.Contains("velos"));
+        var isVehicule           = !isEquipVelo && !isVelo && (normalized.Contains("vehicules") || normalized.Contains("voiture") || normalized.Contains("moto"));
+        var isImmobilier         = !isEquipVelo && !isVelo && !isVehicule && (normalized.Contains("immobilier") || normalized.Contains("immobili"));
+        var isBureauFournitures  = normalized.Contains("materiel") && normalized.Contains("bureau");
+        var isBureauCommerce     = !isBureauFournitures && (normalized.Contains("bureau") || normalized.Contains("commerce"));
+        var isMaterielAgri       = normalized.Contains("materiel") && normalized.Contains("agri");
 
-        if (isEquipVelo)      return GenerateFallbackEquipVelo(context);
-        if (isVelo)           return GenerateFallbackVelo(context);
-        if (isVehicule)       return GenerateFallbackVehicule(context);
-        if (isBureauCommerce) return GenerateFallbackBureauCommerce(context);
-        if (isImmobilier)     return GenerateFallbackImmobilier(context, propertyType);
-        if (isMaterielAgri)   return GenerateFallbackMaterielAgricole(context);
+        if (isEquipVelo)         return GenerateFallbackEquipVelo(context);
+        if (isVelo)              return GenerateFallbackVelo(context);
+        if (isVehicule)          return GenerateFallbackVehicule(context);
+        if (isBureauFournitures) return GenerateFallbackBureauFournitures(context);
+        if (isBureauCommerce)    return GenerateFallbackBureauCommerce(context);
+        if (isImmobilier)        return GenerateFallbackImmobilier(context, propertyType);
+        if (isMaterielAgri)      return GenerateFallbackMaterielAgricole(context);
         return GenerateFallbackDescription(context);
     }
 
@@ -202,6 +205,17 @@ public class AiDescriptionService : IAiDescriptionService
         return sb.ToString().Trim();
     }
 
+    private string GenerateFallbackBureauFournitures(JsonElement context)
+    {
+        var sb    = new StringBuilder();
+        var title = GetValue(context, "description") ?? "";
+
+        sb.Append(!string.IsNullOrEmpty(title) ? $"Je vends {title}" : "Je vends du matériel de bureau");
+        sb.AppendLine(".");
+        sb.AppendLine("N'hesitez pas a me contacter pour plus d'informations !");
+        return sb.ToString().Trim();
+    }
+
     private string GenerateFallbackMaterielAgricole(JsonElement context)
     {
         var sb    = new StringBuilder();
@@ -286,30 +300,47 @@ public class AiDescriptionService : IAiDescriptionService
         var isManutention   = category.Contains("manutention", StringComparison.OrdinalIgnoreCase)
                             || category.Contains("levage", StringComparison.OrdinalIgnoreCase);
         var isIndustriel    = category.Contains("industriel", StringComparison.OrdinalIgnoreCase);
-        if (isServiceRep || isBtpChantier || isPoidsLourds || isManutention || isIndustriel) return string.Empty;
+        var isRestaurant    = category.Contains("restaurant", StringComparison.OrdinalIgnoreCase);
+        if (isServiceRep || isBtpChantier || isPoidsLourds || isManutention || isIndustriel || isRestaurant) return string.Empty;
 
-        var isEquipVelo      = (category.Contains("equipements", StringComparison.OrdinalIgnoreCase)
+        var isEquipVelo         = (category.Contains("equipements", StringComparison.OrdinalIgnoreCase)
                             || category.Contains("\u00e9quipements", StringComparison.OrdinalIgnoreCase))
                             && (category.Contains("velo", StringComparison.OrdinalIgnoreCase)
                             || category.Contains("v\u00e9lo", StringComparison.OrdinalIgnoreCase));
-        var isVelo           = !isEquipVelo && (category.Contains("velo", StringComparison.OrdinalIgnoreCase)
+        var isVelo              = !isEquipVelo && (category.Contains("velo", StringComparison.OrdinalIgnoreCase)
                             || category.Contains("v\u00e9lo", StringComparison.OrdinalIgnoreCase));
-        var isImmobilier     = !isEquipVelo && !isVelo && (category.Contains("immobilier", StringComparison.OrdinalIgnoreCase)
+        var isImmobilier        = !isEquipVelo && !isVelo && (category.Contains("immobilier", StringComparison.OrdinalIgnoreCase)
                             || category.Contains("immobili", StringComparison.OrdinalIgnoreCase));
-        var isBureauCommerce = category.Contains("bureau", StringComparison.OrdinalIgnoreCase)
-                            || category.Contains("commerce", StringComparison.OrdinalIgnoreCase);
-        var isMaterielAgri   = (category.Contains("mat\u00e9riel", StringComparison.OrdinalIgnoreCase)
+        var isBureauFournitures = (category.Contains("mat\u00e9riel", StringComparison.OrdinalIgnoreCase)
+                            || category.Contains("materiel", StringComparison.OrdinalIgnoreCase))
+                            && category.Contains("bureau", StringComparison.OrdinalIgnoreCase);
+        var isBureauCommerce    = !isBureauFournitures
+                            && (category.Contains("bureau", StringComparison.OrdinalIgnoreCase)
+                            || category.Contains("commerce", StringComparison.OrdinalIgnoreCase));
+        var isMaterielAgri      = (category.Contains("mat\u00e9riel", StringComparison.OrdinalIgnoreCase)
                             || category.Contains("materiel", StringComparison.OrdinalIgnoreCase))
                             && (category.Contains("agri", StringComparison.OrdinalIgnoreCase));
 
-        if (isEquipVelo)      return BuildEquipVeloPrompt(context);
-        if (isVelo)           return BuildVeloPrompt(context);
-        if (isBureauCommerce) return BuildBureauCommercePrompt(context);
-        if (isImmobilier)     return BuildImmobilierPrompt(context, propertyType);
-        if (isMaterielAgri)   return BuildMaterielAgricolePrompt(context);
+        if (isEquipVelo)         return BuildEquipVeloPrompt(context);
+        if (isVelo)              return BuildVeloPrompt(context);
+        if (isBureauFournitures) return BuildBureauFournituresPrompt(context);
+        if (isBureauCommerce)    return BuildBureauCommercePrompt(context);
+        if (isImmobilier)        return BuildImmobilierPrompt(context, propertyType);
+        if (isMaterielAgri)      return BuildMaterielAgricolePrompt(context);
 
         var sb = new StringBuilder();
         sb.AppendLine("Genere une description d'annonce de vente en francais en te basant sur ces informations :");
+        foreach (var prop in context.EnumerateObject())
+            sb.AppendLine($"- {prop.Name}: {prop.Value}");
+        sb.AppendLine("\nReponds UNIQUEMENT avec la description generee, sans commentaire.");
+        return sb.ToString();
+    }
+
+    private string BuildBureauFournituresPrompt(JsonElement context)
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine("Genere une description d'annonce de vente d'équipements et fournitures de bureau en francais, style naturel et professionnel.");
+        sb.AppendLine("Voici les informations de l'annonce :");
         foreach (var prop in context.EnumerateObject())
             sb.AppendLine($"- {prop.Name}: {prop.Value}");
         sb.AppendLine("\nReponds UNIQUEMENT avec la description generee, sans commentaire.");
