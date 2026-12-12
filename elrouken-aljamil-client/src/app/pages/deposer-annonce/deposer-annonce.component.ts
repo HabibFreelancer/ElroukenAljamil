@@ -800,7 +800,9 @@ export class DeposerAnnonceComponent implements OnInit {
     this.aiGenerating = true;
     const context: any = { title: this.annonce.title, category: this.annonce.category };
 
-    if (this.isPoidsLourdsCategory()) {
+    if (this.isBureauFournituresCategory()) {
+      context['description'] = this.annonce.title || '';
+    } else if (this.isPoidsLourdsCategory()) {
       const typeLabels: { [k: string]: string } = {
         camion: 'Camion', bus: 'Bus', tracteur_routier: 'Tracteur routier',
         remorque: 'Remorque', semi_remorque: 'Semi remorque',
@@ -879,6 +881,15 @@ export class DeposerAnnonceComponent implements OnInit {
   }
 
   private buildFallbackDescription(): string {
+    if (this.isBureauFournituresCategory()) {
+      return this.buildBureauFournituresFallbackDescription();
+    }
+    if (this.isEquipementsCommercesCategory()) {
+      return '';
+    }
+    if (this.isMaterielMedicalCategory()) {
+      return '';
+    }
     if (this.isPoidsLourdsCategory()) {
       return this.buildPoidsLourdsFallbackDescription();
     }
@@ -957,6 +968,14 @@ export class DeposerAnnonceComponent implements OnInit {
     }
 
     desc += `\nN'h\u00e9sitez pas \u00e0 me contacter pour plus d'informations ou pour convenir d'un essai !`;
+    return desc;
+  }
+
+  private buildBureauFournituresFallbackDescription(): string {
+    const title = this.annonce.title || '';
+    let desc = title ? `Je vends ${title}` : 'Je vends du mat\u00e9riel de bureau';
+    desc += '.\n';
+    desc += `\nN'h\u00e9sitez pas \u00e0 me contacter pour plus d'informations !`;
     return desc;
   }
 
@@ -1472,6 +1491,21 @@ export class DeposerAnnonceComponent implements OnInit {
   isRestaurantHotelCategory(): boolean {
     const cat = this.normalizeStr(this.annonce.category);
     return cat.includes('restaurant');
+  }
+
+  isBureauFournituresCategory(): boolean {
+    const cat = this.normalizeStr(this.annonce.category);
+    return cat.includes('materiel') && cat.includes('bureau');
+  }
+
+  isEquipementsCommercesCategory(): boolean {
+    const cat = this.normalizeStr(this.annonce.category);
+    return cat.includes('commerce') || cat.includes('marche');
+  }
+
+  isMaterielMedicalCategory(): boolean {
+    const cat = this.normalizeStr(this.annonce.category);
+    return cat.includes('medical') || cat.includes('medic');
   }
 
   getPropertyTypeIcon(value: string): string {

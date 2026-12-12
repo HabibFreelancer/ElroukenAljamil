@@ -64,7 +64,9 @@ public class AiDescriptionService : IAiDescriptionService
         var isManutention = normalized.Contains("manutention") || normalized.Contains("levage");
         var isIndustriel  = normalized.Contains("industriel");
         var isRestaurant  = normalized.Contains("restaurant");
-        if (isServiceRep || isBtpChantier || isPoidsLourds || isManutention || isIndustriel || isRestaurant) return string.Empty;
+        var isCommerce    = normalized.Contains("commerce") || normalized.Contains("marche");
+        var isMedical     = normalized.Contains("medical") || normalized.Contains("medic");
+        if (isServiceRep || isBtpChantier || isPoidsLourds || isManutention || isIndustriel || isRestaurant || isCommerce || isMedical) return string.Empty;
 
         var isEquipVelo          = normalized.Contains("equipements") && normalized.Contains("velo");
         var isVelo               = !isEquipVelo && (normalized.Contains("velo") || normalized.Contains("velos"));
@@ -301,7 +303,11 @@ public class AiDescriptionService : IAiDescriptionService
                             || category.Contains("levage", StringComparison.OrdinalIgnoreCase);
         var isIndustriel    = category.Contains("industriel", StringComparison.OrdinalIgnoreCase);
         var isRestaurant    = category.Contains("restaurant", StringComparison.OrdinalIgnoreCase);
-        if (isServiceRep || isBtpChantier || isPoidsLourds || isManutention || isIndustriel || isRestaurant) return string.Empty;
+        var isCommerce      = category.Contains("commerce", StringComparison.OrdinalIgnoreCase)
+                            || category.Contains("march\u00e9", StringComparison.OrdinalIgnoreCase);
+        var isMedical       = category.Contains("m\u00e9dical", StringComparison.OrdinalIgnoreCase)
+                            || category.Contains("medical", StringComparison.OrdinalIgnoreCase);
+        if (isServiceRep || isBtpChantier || isPoidsLourds || isManutention || isIndustriel || isRestaurant || isCommerce || isMedical) return string.Empty;
 
         var isEquipVelo         = (category.Contains("equipements", StringComparison.OrdinalIgnoreCase)
                             || category.Contains("\u00e9quipements", StringComparison.OrdinalIgnoreCase))
