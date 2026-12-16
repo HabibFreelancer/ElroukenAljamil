@@ -800,7 +800,33 @@ export class DeposerAnnonceComponent implements OnInit {
     this.aiGenerating = true;
     const context: any = { title: this.annonce.title, category: this.annonce.category };
 
-    if (this.isBureauFournituresCategory()) {
+    if (this.isOrdinateursCategory()) {
+      const typeLabels: { [k: string]: string } = {
+        fixe: 'Fixe', portable: 'Portable', unite_centrale: 'Unit\u00e9 centrale (seule)'
+      };
+      const usageLabels: { [k: string]: string } = {
+        gaming: 'Gaming', polyvalent: 'Polyvalent', bureautique: 'Bureautique'
+      };
+      const marqueLabels: { [k: string]: string } = {
+        apple: 'Apple', samsung: 'Samsung', hp: 'HP', dell: 'Dell', lenovo: 'Lenovo',
+        microsoft: 'Microsoft', asus: 'Asus', acer: 'Acer', msi: 'MSI', autre: 'Autre'
+      };
+      const etatLabels: { [k: string]: string } = {
+        neuf: '\u00c9tat neuf', tres_bon: 'Tr\u00e8s bon \u00e9tat', bon: 'Bon \u00e9tat',
+        satisfaisant: '\u00c9tat satisfaisant', pieces: 'Pour pi\u00e8ces'
+      };
+      const rawType   = this.formData['pcType']   || '';
+      const rawUsage  = this.formData['pcUsage']  || '';
+      const rawMarque = this.formData['pcMarque'] || '';
+      const rawEcran  = this.formData['pcEcran']  || '';
+      const rawEtat   = this.formData['pcEtat']   || '';
+      if (rawType)   context['type']   = typeLabels[rawType]   ?? rawType;
+      if (rawUsage)  context['usage']  = usageLabels[rawUsage]  ?? rawUsage;
+      if (rawMarque) context['marque'] = marqueLabels[rawMarque] ?? rawMarque;
+      if (rawEcran)  context['ecran']  = this.getPcEcranLabel(rawEcran);
+      if (this.formData['pcAnnee']) context['annee'] = this.formData['pcAnnee'];
+      if (rawEtat)   context['etat']   = etatLabels[rawEtat]   ?? rawEtat;
+    } else if (this.isBureauFournituresCategory()) {
       context['description'] = this.annonce.title || '';
     } else if (this.isPoidsLourdsCategory()) {
       const typeLabels: { [k: string]: string } = {
@@ -968,6 +994,29 @@ export class DeposerAnnonceComponent implements OnInit {
     }
 
     desc += `\nN'h\u00e9sitez pas \u00e0 me contacter pour plus d'informations ou pour convenir d'un essai !`;
+    return desc;
+  }
+
+  private buildOrdinateursFallbackDescription(): string {
+    const typeLabels: { [k: string]: string } = { fixe: 'Fixe', portable: 'Portable', unite_centrale: 'Unit\u00e9 centrale (seule)' };
+    const marqueLabels: { [k: string]: string } = { apple: 'Apple', samsung: 'Samsung', hp: 'HP', dell: 'Dell', lenovo: 'Lenovo', microsoft: 'Microsoft', asus: 'Asus', acer: 'Acer', msi: 'MSI', autre: 'Autre' };
+    const etatLabels: { [k: string]: string } = { neuf: '\u00c9tat neuf', tres_bon: 'Tr\u00e8s bon \u00e9tat', bon: 'Bon \u00e9tat', satisfaisant: '\u00c9tat satisfaisant', pieces: 'Pour pi\u00e8ces' };
+    const type   = typeLabels[this.formData['pcType']   || ''] || this.formData['pcType']   || '';
+    const marque = marqueLabels[this.formData['pcMarque'] || ''] || this.formData['pcMarque'] || '';
+    const etat   = etatLabels[this.formData['pcEtat']   || ''] || this.formData['pcEtat']   || '';
+    const ecran  = this.getPcEcranLabel(this.formData['pcEcran'] || '');
+    const annee  = this.formData['pcAnnee'] || '';
+    let desc = 'Je vends';
+    if (marque && marque !== 'Autre') desc += ' ' + marque;
+    desc += type ? ' ' + type : ' un ordinateur';
+    if (etat) desc += ' en ' + etat.toLowerCase();
+    desc += '.\n';
+    if (type)   desc += '- Type : ' + type + '\n';
+    if (marque) desc += '- Marque : ' + marque + '\n';
+    if (ecran)  desc += '- Taille \u00e9cran : ' + ecran + '\n';
+    if (annee)  desc += '- Ann\u00e9e : ' + annee + '\n';
+    if (etat)   desc += '- \u00c9tat : ' + etat + '\n';
+    desc += `\nN'h\u00e9sitez pas \u00e0 me contacter pour plus d'informations !`;
     return desc;
   }
 
@@ -1508,6 +1557,56 @@ export class DeposerAnnonceComponent implements OnInit {
     return cat.includes('medical') || cat.includes('medic');
   }
 
+  isOrdinateursCategory(): boolean {
+    const cat = this.normalizeStr(this.annonce.category);
+    return cat.includes('ordinateur');
+  }
+
+  getPcTypeOptions()    { return [{value:'fixe',label:'Fixe'},{value:'portable',label:'Portable'},{value:'unite_centrale',label:'Unit\u00e9 centrale (seule)'}]; }
+  getPcUsageOptions()   { return [{value:'gaming',label:'Gaming'},{value:'polyvalent',label:'Polyvalent'},{value:'bureautique',label:'Bureautique'}]; }
+  getPcMarqueOptions()  { return [{value:'apple',label:'Apple'},{value:'samsung',label:'Samsung'},{value:'hp',label:'HP'},{value:'dell',label:'Dell'},{value:'lenovo',label:'Lenovo'},{value:'microsoft',label:'Microsoft'},{value:'asus',label:'Asus'},{value:'acer',label:'Acer'},{value:'msi',label:'MSI'},{value:'autre',label:'Autre'}]; }
+  getPcEtatOptions()    { return [{value:'neuf',label:'\u00c9tat neuf'},{value:'tres_bon',label:'Tr\u00e8s bon \u00e9tat'},{value:'bon',label:'Bon \u00e9tat'},{value:'satisfaisant',label:'\u00c9tat satisfaisant'},{value:'pieces',label:'Pour pi\u00e8ces'}]; }
+  getPcUsageLabel(v: string)  { return this.getPcUsageOptions().find(o=>o.value===v)?.label ?? v; }
+  getPcMarqueLabel(v: string) { return this.getPcMarqueOptions().find(o=>o.value===v)?.label ?? v; }
+  getPcEtatLabel(v: string)   { return this.getPcEtatOptions().find(o=>o.value===v)?.label ?? v; }
+  getPcTypeField(): any { return { fieldKey: 'pcType', options: this.getPcTypeOptions(), isRequired: true, label: 'Type', fieldType: 'select', placeholder: '', helperText: '', defaultValue: '', suffix: '', maxLength: null, validationRegex: '', visibilityCondition: '', isActive: true, displayOrder: 1 }; }
+
+  triggerPcPhotoInput() {
+    const input = document.getElementById('pc-photo-input') as HTMLInputElement;
+    if (input) input.click();
+  }
+
+  onPcPhotosSelected(event: any) {
+    const files: FileList = event.target.files;
+    const remaining = 20 - this.photos.length;
+    for (let i = 0; i < files.length && i < remaining; i++) {
+      this.readAndNormalizeImage(files[i], (dataUrl) => { this.photos.push(dataUrl); });
+    }
+    event.target.value = '';
+  }
+
+  getPcEcranOptions(): { value: string; label: string }[] {
+    const type = this.formData['pcType'] || '';
+    if (type === 'fixe') return [
+      { value: 'fixe_24',    label: 'Jusqu\u0027\u00e0 24" (60cm)' },
+      { value: 'fixe_24_26', label: '24 \u00e0 26" (60 \u00e0 66cm)' },
+      { value: 'fixe_26_28', label: '26 \u00e0 28" (66 \u00e0 71cm)' },
+      { value: 'fixe_28_30', label: '28 \u00e0 30" (71 \u00e0 76cm)' },
+      { value: 'fixe_31plus', label: '31" (80cm) et plus' }
+    ];
+    if (type === 'portable') return [
+      { value: 'port_12',    label: 'Jusqu\u0027\u00e0 12" (32cm)' },
+      { value: 'port_12_14', label: '12 \u00e0 14" (33cm \u00e0 37cm)' },
+      { value: 'port_15_16', label: '15 \u00e0 16" (38cm \u00e0 42cm)' },
+      { value: 'port_17plus', label: '17" (43cm) et plus' }
+    ];
+    return [];
+  }
+
+  getPcEcranLabel(value: string): string {
+    return this.getPcEcranOptions().find(o => o.value === value)?.label ?? value;
+  }
+
   getPropertyTypeIcon(value: string): string {
     const icons: { [key: string]: string } = {
       maison:      'fa-solid fa-house',
@@ -1658,9 +1757,9 @@ export class DeposerAnnonceComponent implements OnInit {
     Promise.all(uploadPromises).then(results => {
       const mediaIds = results.filter((r: any) => r?.mediaId).map((r: any) => r.mediaId);
       if (mediaIds.length === 0) { this.onSubmitComplete(); return; }
-      this.http.post(`${this.apiUrl}/media/assign`, { listingId, mediaIds }).subscribe({
+      this.http.post(`${this.apiUrl}/media/assign`, { listingId: Number(listingId), mediaIds }).subscribe({
         next: () => this.onSubmitComplete(),
-        error: () => this.onSubmitComplete()
+        error: (err) => { console.error('assign error', err?.error); this.onSubmitComplete(); }
       });
     });
   }

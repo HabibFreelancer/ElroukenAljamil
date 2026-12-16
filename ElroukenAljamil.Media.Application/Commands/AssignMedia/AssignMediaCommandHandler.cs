@@ -15,7 +15,7 @@ namespace ElroukenAljamil.Media.Application.Commands.AssignMedia
         private readonly IPublishEndpoint _publishEndpoint;
         private readonly string _minioPublicUrl;
 
-        private const int MaxImagesPerListing = 15;
+        private const int MaxImagesPerListing = 20;
 
         public AssignMediaCommandHandler(
             IMediaFileRepository repository,
@@ -34,7 +34,10 @@ namespace ElroukenAljamil.Media.Application.Commands.AssignMedia
             if (_currentUser.UserId == Guid.Empty)
                 return Result.Failure("Utilisateur non authentifié.");
 
-            if (request.MediaIds.Count == 0)
+            if (request.ListingId <= 0)
+                return Result.Failure("ListingId invalide.");
+
+            if (request.MediaIds == null || request.MediaIds.Count == 0)
                 return Result.Failure("Aucun média à assigner.");
 
             if (request.MediaIds.Count > MaxImagesPerListing)

@@ -66,6 +66,7 @@ public class AiDescriptionService : IAiDescriptionService
         var isRestaurant  = normalized.Contains("restaurant");
         var isCommerce    = normalized.Contains("commerce") || normalized.Contains("marche");
         var isMedical     = normalized.Contains("medical") || normalized.Contains("medic");
+        var isOrdinateur  = normalized.Contains("ordinateur");
         if (isServiceRep || isBtpChantier || isPoidsLourds || isManutention || isIndustriel || isRestaurant || isCommerce || isMedical) return string.Empty;
 
         var isEquipVelo          = normalized.Contains("equipements") && normalized.Contains("velo");
@@ -76,6 +77,7 @@ public class AiDescriptionService : IAiDescriptionService
         var isBureauCommerce     = !isBureauFournitures && (normalized.Contains("bureau") || normalized.Contains("commerce"));
         var isMaterielAgri       = normalized.Contains("materiel") && normalized.Contains("agri");
 
+        if (isOrdinateur)        return GenerateFallbackOrdinateur(context);
         if (isEquipVelo)         return GenerateFallbackEquipVelo(context);
         if (isVelo)              return GenerateFallbackVelo(context);
         if (isVehicule)          return GenerateFallbackVehicule(context);
@@ -84,6 +86,32 @@ public class AiDescriptionService : IAiDescriptionService
         if (isImmobilier)        return GenerateFallbackImmobilier(context, propertyType);
         if (isMaterielAgri)      return GenerateFallbackMaterielAgricole(context);
         return GenerateFallbackDescription(context);
+    }
+
+    private string GenerateFallbackOrdinateur(JsonElement context)
+    {
+        var sb     = new StringBuilder();
+        var type   = GetValue(context, "type")   ?? "";
+        var marque = GetValue(context, "marque") ?? "";
+        var usage  = GetValue(context, "usage")  ?? "";
+        var ecran  = GetValue(context, "ecran")  ?? "";
+        var annee  = GetValue(context, "annee")  ?? "";
+        var etat   = GetValue(context, "etat")   ?? "";
+
+        sb.Append("Je vends");
+        if (!string.IsNullOrEmpty(marque) && marque != "Autre") sb.Append($" {marque}");
+        if (!string.IsNullOrEmpty(type))  sb.Append($" {type}");
+        else sb.Append(" un ordinateur");
+        if (!string.IsNullOrEmpty(etat))  sb.Append($" en {etat.ToLower()}");
+        sb.AppendLine(".");
+        if (!string.IsNullOrEmpty(type))   sb.AppendLine($"- Type : {type}");
+        if (!string.IsNullOrEmpty(marque)) sb.AppendLine($"- Marque : {marque}");
+        if (!string.IsNullOrEmpty(usage))  sb.AppendLine($"- Usage : {usage}");
+        if (!string.IsNullOrEmpty(ecran))  sb.AppendLine($"- Taille ecran : {ecran}");
+        if (!string.IsNullOrEmpty(annee))  sb.AppendLine($"- Annee : {annee}");
+        if (!string.IsNullOrEmpty(etat))   sb.AppendLine($"- Etat : {etat}");
+        sb.AppendLine("\nN'hesitez pas a me contacter pour plus d'informations !");
+        return sb.ToString().Trim();
     }
 
     private string GenerateFallbackEquipVelo(JsonElement context)
@@ -307,6 +335,7 @@ public class AiDescriptionService : IAiDescriptionService
                             || category.Contains("march\u00e9", StringComparison.OrdinalIgnoreCase);
         var isMedical       = category.Contains("m\u00e9dical", StringComparison.OrdinalIgnoreCase)
                             || category.Contains("medical", StringComparison.OrdinalIgnoreCase);
+        var isOrdinateur    = category.Contains("ordinateur", StringComparison.OrdinalIgnoreCase);
         if (isServiceRep || isBtpChantier || isPoidsLourds || isManutention || isIndustriel || isRestaurant || isCommerce || isMedical) return string.Empty;
 
         var isEquipVelo         = (category.Contains("equipements", StringComparison.OrdinalIgnoreCase)
@@ -327,6 +356,7 @@ public class AiDescriptionService : IAiDescriptionService
                             || category.Contains("materiel", StringComparison.OrdinalIgnoreCase))
                             && (category.Contains("agri", StringComparison.OrdinalIgnoreCase));
 
+        if (isOrdinateur)        return BuildOrdinateurPrompt(context);
         if (isEquipVelo)         return BuildEquipVeloPrompt(context);
         if (isVelo)              return BuildVeloPrompt(context);
         if (isBureauFournitures) return BuildBureauFournituresPrompt(context);
@@ -336,6 +366,17 @@ public class AiDescriptionService : IAiDescriptionService
 
         var sb = new StringBuilder();
         sb.AppendLine("Genere une description d'annonce de vente en francais en te basant sur ces informations :");
+        foreach (var prop in context.EnumerateObject())
+            sb.AppendLine($"- {prop.Name}: {prop.Value}");
+        sb.AppendLine("\nReponds UNIQUEMENT avec la description generee, sans commentaire.");
+        return sb.ToString();
+    }
+
+    private string BuildOrdinateurPrompt(JsonElement context)
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine("Genere une description d'annonce de vente d'ordinateur en francais, style naturel et professionnel.");
+        sb.AppendLine("Voici les caracteristiques de l'ordinateur :");
         foreach (var prop in context.EnumerateObject())
             sb.AppendLine($"- {prop.Name}: {prop.Value}");
         sb.AppendLine("\nReponds UNIQUEMENT avec la description generee, sans commentaire.");

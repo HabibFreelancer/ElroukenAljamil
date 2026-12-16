@@ -63,10 +63,10 @@ namespace ElroukenAljamil.Media.API.Controllers
                 return BadRequest(new { error = "Aucun fichier fourni." });
             }
 
-            if (files.Count > 15)
+            if (files.Count > 20)
             {
                 _logger.LogWarning("Upload batch — {Count} fichiers dépasse la limite de 15", files.Count);
-                return BadRequest(new { error = "Maximum 15 fichiers par batch." });
+                return BadRequest(new { error = "Maximum 20 fichiers par batch." });
             }
 
             var batchResult = new BatchUploadResultDto();
