@@ -537,6 +537,10 @@ export class DeposerAnnonceComponent implements OnInit {
           this.fieldErrors['propertyType'] = true;
           valid = false;
         }
+        if (step.stepKey === 'details' && this.isTabletteCategory()) {
+          if (!this.formData['tabProduit']) { this.fieldErrors['tabProduit'] = true; valid = false; }
+          if (!this.formData['tabEtat'])    { this.fieldErrors['tabEtat']    = true; valid = false; }
+        }
         if (step.stepKey === 'details' && this.isOrdinateursCategory()) {
           if (!this.formData['pcType'])  { this.fieldErrors['pcType']  = true; valid = false; }
           if (!this.formData['pcEtat'])  { this.fieldErrors['pcEtat']  = true; valid = false; }
@@ -808,7 +812,23 @@ export class DeposerAnnonceComponent implements OnInit {
     this.aiGenerating = true;
     const context: any = { title: this.annonce.title, category: this.annonce.category };
 
-    if (this.isAccInfoCategory()) {
+    if (this.isTabletteCategory()) {
+      const rawProduit  = this.formData['tabProduit']  || '';
+      const rawMarque   = this.formData['tabMarque']   || '';
+      const rawEcran    = this.formData['tabEcran']    || '';
+      const rawStockage = this.formData['tabStockage'] || '';
+      const rawCouleur  = this.formData['tabCouleur']  || '';
+      const rawGarantie = this.formData['tabGarantie'] || '';
+      const rawEtat     = this.formData['tabEtat']     || '';
+      if (rawProduit)  context['produit']  = this.getTabProduitLabel(rawProduit);
+      if (rawMarque)   context['marque']   = this.getTabMarqueLabel(rawMarque);
+      if (rawEcran)    context['ecran']    = this.getTabEcranLabel(rawEcran);
+      if (rawStockage) context['stockage'] = this.getTabStockageLabel(rawStockage);
+      if (this.formData['tabAnnee']) context['annee'] = this.formData['tabAnnee'];
+      if (rawCouleur)  context['couleur']  = this.getTabCouleurLabel(rawCouleur);
+      if (rawGarantie === 'true' || rawGarantie === true) context['garantie'] = 'Oui';
+      if (rawEtat)     context['etat']     = this.getTabEtatLabel(rawEtat);
+    } else if (this.isAccInfoCategory()) {
       const rawProduit = this.formData['accProduit'] || '';
       const rawMarque  = this.formData['accMarque']  || '';
       const rawEtat    = this.formData['accEtat']    || '';
@@ -922,6 +942,9 @@ export class DeposerAnnonceComponent implements OnInit {
   }
 
   private buildFallbackDescription(): string {
+    if (this.isTabletteCategory()) {
+      return this.buildTablettesFallbackDescription();
+    }
     if (this.isBureauFournituresCategory()) {
       return this.buildBureauFournituresFallbackDescription();
     }
@@ -1009,6 +1032,32 @@ export class DeposerAnnonceComponent implements OnInit {
     }
 
     desc += `\nN'h\u00e9sitez pas \u00e0 me contacter pour plus d'informations ou pour convenir d'un essai !`;
+    return desc;
+  }
+
+  private buildTablettesFallbackDescription(): string {
+    const produit  = this.getTabProduitLabel(this.formData['tabProduit']   || '') || '';
+    const marque   = this.getTabMarqueLabel(this.formData['tabMarque']    || '') || '';
+    const ecran    = this.getTabEcranLabel(this.formData['tabEcran']      || '') || '';
+    const stockage = this.getTabStockageLabel(this.formData['tabStockage'] || '') || '';
+    const annee    = this.formData['tabAnnee']   || '';
+    const couleur  = this.getTabCouleurLabel(this.formData['tabCouleur']  || '') || '';
+    const garantie = this.formData['tabGarantie'] === 'true' || this.formData['tabGarantie'] === true;
+    const etat     = this.getTabEtatLabel(this.formData['tabEtat']        || '') || '';
+    let desc = 'Je vends';
+    if (marque && marque !== 'Autre') desc += ' ' + marque;
+    desc += produit ? ' ' + produit : ' une tablette';
+    if (etat) desc += ' en ' + etat.toLowerCase();
+    desc += '.\n';
+    if (produit)  desc += '- Produit : ' + produit + '\n';
+    if (marque)   desc += '- Marque : ' + marque + '\n';
+    if (ecran)    desc += '- Taille \u00e9cran : ' + ecran + '\n';
+    if (stockage) desc += '- Stockage : ' + stockage + '\n';
+    if (annee)    desc += '- Ann\u00e9e : ' + annee + '\n';
+    if (couleur)  desc += '- Couleur : ' + couleur + '\n';
+    if (garantie) desc += '- Sous garantie constructeur\n';
+    if (etat)     desc += '- \u00c9tat : ' + etat + '\n';
+    desc += `\nN'h\u00e9sitez pas \u00e0 me contacter pour plus d'informations !`;
     return desc;
   }
 
@@ -1582,6 +1631,11 @@ export class DeposerAnnonceComponent implements OnInit {
     return cat.includes('accessoire') && cat.includes('informatique');
   }
 
+  isTabletteCategory(): boolean {
+    const cat = this.normalizeStr(this.annonce.category);
+    return cat.includes('tablette') || cat.includes('liseuse');
+  }
+
   getPcTypeOptions()    { return [{value:'fixe',label:'Fixe'},{value:'portable',label:'Portable'},{value:'unite_centrale',label:'Unit\u00e9 centrale (seule)'}]; }
   getPcUsageOptions()   { return [{value:'gaming',label:'Gaming'},{value:'polyvalent',label:'Polyvalent'},{value:'bureautique',label:'Bureautique'}]; }
   getPcMarqueOptions()  { return [{value:'apple',label:'Apple'},{value:'samsung',label:'Samsung'},{value:'hp',label:'HP'},{value:'dell',label:'Dell'},{value:'lenovo',label:'Lenovo'},{value:'microsoft',label:'Microsoft'},{value:'asus',label:'Asus'},{value:'acer',label:'Acer'},{value:'msi',label:'MSI'},{value:'autre',label:'Autre'}]; }
@@ -1621,6 +1675,71 @@ export class DeposerAnnonceComponent implements OnInit {
   getAccProduitLabel(v: string) { return this.getAccProduitOptions().find(o=>o.value===v)?.label ?? v; }
   getAccMarqueLabel(v: string)  { return this.getAccMarqueOptions().find(o=>o.value===v)?.label ?? v; }
   getAccEtatLabel(v: string)    { return this.getPcEtatOptions().find(o=>o.value===v)?.label ?? v; }
+
+  getTabProduitOptions(): { value: string; label: string }[] {
+    return [
+      { value: 'tablette', label: 'Tablette' },
+      { value: 'liseuse',  label: 'Liseuse' }
+    ];
+  }
+  getTabMarqueOptions(): { value: string; label: string }[] {
+    return [
+      { value: 'apple',     label: 'Apple' },
+      { value: 'samsung',   label: 'Samsung' },
+      { value: 'lenovo',    label: 'Lenovo' },
+      { value: 'huawei',    label: 'Huawei' },
+      { value: 'microsoft', label: 'Microsoft' },
+      { value: 'xiaomi',    label: 'Xiaomi' },
+      { value: 'autre',     label: 'Autre' }
+    ];
+  }
+  getTabEcranOptions(): { value: string; label: string }[] {
+    return [
+      { value: 'jusqu_7', label: 'Jusqu\'à 7" (18cm)' },
+      { value: '8_10',    label: '8 à 10" (20cm à 25cm)' },
+      { value: '11_12',   label: '11 à 12" (28cm à 30cm)' },
+      { value: '13plus',  label: '13" (33cm) et plus' }
+    ];
+  }
+  getTabStockageOptions(): { value: string; label: string }[] {
+    return [
+      { value: '8go',       label: '8 Go' },
+      { value: '16go',      label: '16 Go' },
+      { value: '32go',      label: '32 Go' },
+      { value: '64go',      label: '64 Go' },
+      { value: '128go',     label: '128 Go' },
+      { value: '256go',     label: '256 Go' },
+      { value: '512go',     label: '512 Go' },
+      { value: 'plus_512go', label: '+ de 512 Go' }
+    ];
+  }
+  getTabCouleurOptions(): { value: string; label: string }[] {
+    return [
+      { value: 'argent',     label: 'Argent / Silver' },
+      { value: 'blanc',      label: 'Blanc' },
+      { value: 'bleu',       label: 'Bleu' },
+      { value: 'gris',       label: 'Gris' },
+      { value: 'jaune',      label: 'Jaune' },
+      { value: 'marron',     label: 'Marron' },
+      { value: 'noir',       label: 'Noir' },
+      { value: 'or',         label: 'Or' },
+      { value: 'or_rose',    label: 'Or rose' },
+      { value: 'orange',     label: 'Orange' },
+      { value: 'rose',       label: 'Rose' },
+      { value: 'rouge',      label: 'Rouge' },
+      { value: 'vert',       label: 'Vert' },
+      { value: 'violet',     label: 'Violet' },
+      { value: 'autre',      label: 'Autre' },
+      { value: 'multicolore', label: 'Multicolore' }
+    ];
+  }
+  getTabEtatOptions()    { return this.getPcEtatOptions(); }
+  getTabProduitLabel(v: string) { return this.getTabProduitOptions().find(o=>o.value===v)?.label ?? v; }
+  getTabMarqueLabel(v: string)  { return this.getTabMarqueOptions().find(o=>o.value===v)?.label ?? v; }
+  getTabEcranLabel(v: string)   { return this.getTabEcranOptions().find(o=>o.value===v)?.label ?? v; }
+  getTabStockageLabel(v: string){ return this.getTabStockageOptions().find(o=>o.value===v)?.label ?? v; }
+  getTabCouleurLabel(v: string) { return this.getTabCouleurOptions().find(o=>o.value===v)?.label ?? v; }
+  getTabEtatLabel(v: string)    { return this.getPcEtatOptions().find(o=>o.value===v)?.label ?? v; }
 
   triggerPcPhotoInput() {
     const input = document.getElementById('pc-photo-input') as HTMLInputElement;

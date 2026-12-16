@@ -146,6 +146,160 @@
           </div>
         </div>
 
+        <!-- Details step for Tablettes & liseuses -->
+        <div class="form-card pc-details-card" *ngIf="currentStep === (i + 2) && step.stepKey === 'details' && isTabletteCategory()">
+          <h2 class="step-title">{{ step.title }}</h2>
+          <p class="step-subtitle" *ngIf="step.subtitle">{{ step.subtitle }}</p>
+
+          <!-- Zone upload photos (dropzone) -->
+          <div class="pc-upload-zone" *ngIf="photos.length === 0"
+               (click)="triggerPcPhotoInput()"
+               (dragover)="$event.preventDefault()"
+               (drop)="$event.preventDefault(); onPcPhotosSelected($event)">
+            <svg class="pc-upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 16V4" /><path d="M7 9l5-5 5 5" /><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+            </svg>
+            <p class="pc-upload-text">Cliquez et déposez jusqu'à 20 photos</p>
+            <button type="button" class="btn-pc-import" (click)="$event.stopPropagation(); triggerPcPhotoInput()">Importer</button>
+            <span class="pc-upload-hint">Formats jpg ou png</span>
+          </div>
+
+          <!-- Grille photos après upload -->
+          <div class="pc-photos-section" *ngIf="photos.length > 0">
+            <div class="pc-photos-header">
+              <label class="pc-photos-title">Vos photos</label>
+              <button type="button" class="btn-pc-add-photos" (click)="triggerPcPhotoInput()" *ngIf="photos.length < 20">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:14px;height:14px;flex-shrink:0">
+                  <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                Ajouter ({{ 20 - photos.length }} restantes)
+              </button>
+            </div>
+            <div class="pc-preview-grid">
+              <div class="pc-preview-item" *ngFor="let photo of photos; let pi = index"
+                   draggable="true" (dragstart)="onDragStart($event, pi)" (dragover)="onDragOver($event)" (drop)="onDrop($event, pi)">
+                <img [src]="photo" alt="Photo {{ pi + 1 }}" />
+                <span class="pc-cover-badge" *ngIf="pi === 0">Couverture</span>
+                <button type="button" class="pc-remove-btn" (click)="removePhoto(pi)" aria-label="Supprimer">✕</button>
+                <button type="button" class="pc-edit-btn" (click)="openEditor(pi)" aria-label="Modifier">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px">
+                    <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/>
+                  </svg>
+                </button>
+              </div>
+              <div class="pc-preview-add" *ngIf="photos.length < 20" (click)="triggerPcPhotoInput()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:22px;height:22px">
+                  <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+          <input type="file" id="pc-photo-input" accept="image/*" multiple hidden (change)="onPcPhotosSelected($event)" />
+
+          <!-- Champs caractéristiques -->
+          <div class="pc-form-fields">
+            <!-- Produit -->
+            <div class="field-group spaced">
+              <label class="field-label">Produit <span class="required">*</span></label>
+              <div class="searchable-select" [class.input-error]="fieldErrors['tabProduit']">
+                <input type="text" class="select-search" placeholder="Rechercher..." [(ngModel)]="fieldSearchTerms['tabProduit']" (mousedown)="$event.preventDefault(); openSelectDropdown('tabProduit')" />
+                <div class="selected-value" *ngIf="formData['tabProduit'] && !fieldDropdownOpen['tabProduit']" (click)="$event.stopPropagation(); openSelectDropdown('tabProduit')">
+                  {{ getTabProduitLabel(formData['tabProduit']) }}
+                  <i class="fa-solid fa-xmark clear-select" (click)="formData['tabProduit']=''; $event.stopPropagation()"></i>
+                </div>
+                <div class="select-dropdown" *ngIf="fieldDropdownOpen['tabProduit']">
+                  <div class="select-option" *ngFor="let opt of getTabProduitOptions()" (click)="formData['tabProduit']=opt.value; fieldDropdownOpen['tabProduit']=false; clearFieldError('tabProduit')">{{ opt.label }}</div>
+                </div>
+              </div>
+              <p class="error-text" *ngIf="fieldErrors['tabProduit']">Ce champ est obligatoire.</p>
+            </div>
+            <!-- Marque -->
+            <div class="field-group spaced">
+              <label class="field-label">Marque</label>
+              <div class="searchable-select">
+                <input type="text" class="select-search" placeholder="Rechercher..." [(ngModel)]="fieldSearchTerms['tabMarque']" (mousedown)="$event.preventDefault(); openSelectDropdown('tabMarque')" />
+                <div class="selected-value" *ngIf="formData['tabMarque'] && !fieldDropdownOpen['tabMarque']" (click)="$event.stopPropagation(); openSelectDropdown('tabMarque')">
+                  {{ getTabMarqueLabel(formData['tabMarque']) }}
+                  <i class="fa-solid fa-xmark clear-select" (click)="formData['tabMarque']=''; $event.stopPropagation()"></i>
+                </div>
+                <div class="select-dropdown" *ngIf="fieldDropdownOpen['tabMarque']">
+                  <div class="select-option" *ngFor="let opt of getTabMarqueOptions()" (click)="formData['tabMarque']=opt.value; fieldDropdownOpen['tabMarque']=false">{{ opt.label }}</div>
+                </div>
+              </div>
+            </div>
+            <!-- Taille écran -->
+            <div class="field-group spaced">
+              <label class="field-label">Taille de l'écran</label>
+              <div class="searchable-select">
+                <input type="text" class="select-search" placeholder="Rechercher..." [(ngModel)]="fieldSearchTerms['tabEcran']" (mousedown)="$event.preventDefault(); openSelectDropdown('tabEcran')" />
+                <div class="selected-value" *ngIf="formData['tabEcran'] && !fieldDropdownOpen['tabEcran']" (click)="$event.stopPropagation(); openSelectDropdown('tabEcran')">
+                  {{ getTabEcranLabel(formData['tabEcran']) }}
+                  <i class="fa-solid fa-xmark clear-select" (click)="formData['tabEcran']=''; $event.stopPropagation()"></i>
+                </div>
+                <div class="select-dropdown" *ngIf="fieldDropdownOpen['tabEcran']">
+                  <div class="select-option" *ngFor="let opt of getTabEcranOptions()" (click)="formData['tabEcran']=opt.value; fieldDropdownOpen['tabEcran']=false">{{ opt.label }}</div>
+                </div>
+              </div>
+            </div>
+            <!-- Capacité de stockage -->
+            <div class="field-group spaced">
+              <label class="field-label">Capacité de stockage</label>
+              <div class="searchable-select">
+                <input type="text" class="select-search" placeholder="Rechercher..." [(ngModel)]="fieldSearchTerms['tabStockage']" (mousedown)="$event.preventDefault(); openSelectDropdown('tabStockage')" />
+                <div class="selected-value" *ngIf="formData['tabStockage'] && !fieldDropdownOpen['tabStockage']" (click)="$event.stopPropagation(); openSelectDropdown('tabStockage')">
+                  {{ getTabStockageLabel(formData['tabStockage']) }}
+                  <i class="fa-solid fa-xmark clear-select" (click)="formData['tabStockage']=''; $event.stopPropagation()"></i>
+                </div>
+                <div class="select-dropdown" *ngIf="fieldDropdownOpen['tabStockage']">
+                  <div class="select-option" *ngFor="let opt of getTabStockageOptions()" (click)="formData['tabStockage']=opt.value; fieldDropdownOpen['tabStockage']=false">{{ opt.label }}</div>
+                </div>
+              </div>
+            </div>
+            <!-- Année de fabrication -->
+            <div class="field-group spaced">
+              <label class="field-label">Année de fabrication</label>
+              <div class="year-input">
+                <input type="text" [(ngModel)]="formData['tabAnnee']" placeholder="AAAA" maxlength="4" inputmode="numeric" (input)="onYearInput('tabAnnee')" />
+              </div>
+            </div>
+            <!-- Sous garantie constructeur -->
+            <div class="toggle-group">
+              <div class="toggle" [class.active]="formData['tabGarantie'] === 'true' || formData['tabGarantie'] === true" (click)="formData['tabGarantie'] = (formData['tabGarantie'] === 'true' || formData['tabGarantie'] === true) ? 'false' : 'true'"><div class="toggle-knob"></div></div>
+              <span>Sous garantie constructeur</span>
+            </div>
+            <!-- Couleur -->
+            <div class="field-group spaced">
+              <label class="field-label">Couleur</label>
+              <div class="searchable-select">
+                <input type="text" class="select-search" placeholder="Rechercher..." [(ngModel)]="fieldSearchTerms['tabCouleur']" (mousedown)="$event.preventDefault(); openSelectDropdown('tabCouleur')" />
+                <div class="selected-value" *ngIf="formData['tabCouleur'] && !fieldDropdownOpen['tabCouleur']" (click)="$event.stopPropagation(); openSelectDropdown('tabCouleur')">
+                  {{ getTabCouleurLabel(formData['tabCouleur']) }}
+                  <i class="fa-solid fa-xmark clear-select" (click)="formData['tabCouleur']=''; $event.stopPropagation()"></i>
+                </div>
+                <div class="select-dropdown" *ngIf="fieldDropdownOpen['tabCouleur']">
+                  <div class="select-option" *ngFor="let opt of getTabCouleurOptions()" (click)="formData['tabCouleur']=opt.value; fieldDropdownOpen['tabCouleur']=false">{{ opt.label }}</div>
+                </div>
+              </div>
+            </div>
+            <!-- État -->
+            <div class="field-group spaced">
+              <label class="field-label">État <span class="required">*</span></label>
+              <div class="searchable-select" [class.input-error]="fieldErrors['tabEtat']">
+                <input type="text" class="select-search" placeholder="Rechercher..." [(ngModel)]="fieldSearchTerms['tabEtat']" (mousedown)="$event.preventDefault(); openSelectDropdown('tabEtat')" />
+                <div class="selected-value" *ngIf="formData['tabEtat'] && !fieldDropdownOpen['tabEtat']" (click)="$event.stopPropagation(); openSelectDropdown('tabEtat')">
+                  {{ getTabEtatLabel(formData['tabEtat']) }}
+                  <i class="fa-solid fa-xmark clear-select" (click)="formData['tabEtat']=''; $event.stopPropagation()"></i>
+                </div>
+                <div class="select-dropdown" *ngIf="fieldDropdownOpen['tabEtat']">
+                  <div class="select-option" *ngFor="let opt of getTabEtatOptions()" (click)="formData['tabEtat']=opt.value; fieldDropdownOpen['tabEtat']=false; clearFieldError('tabEtat')">{{ opt.label }}</div>
+                </div>
+              </div>
+              <p class="error-text" *ngIf="fieldErrors['tabEtat']">Ce champ est obligatoire.</p>
+              <a class="condition-guide-link" (click)="showConditionGuide = true">Guide des états</a>
+            </div>
+          </div>
+        </div>
+
         <!-- Details step for Accessoire informatique -->
         <div class="form-card pc-details-card" *ngIf="currentStep === (i + 2) && step.stepKey === 'details' && isAccInfoCategory()">
           <h2 class="step-title">{{ step.title }}</h2>
@@ -558,8 +712,8 @@
           </ng-container>
         </div>
 
-        <!-- Generic dynamic step (not photos, not immobilier details, not ordinateurs details, not accinfo details, not location price) -->
-        <div class="form-card" *ngIf="currentStep === (i + 2) && step.stepKey !== 'photos' && !(step.stepKey === 'details' && isOrdinateursCategory()) && !(step.stepKey === 'details' && isAccInfoCategory()) && !(step.stepKey === 'details' && isImmobilierCategory() && stepHasField(step, 'propertyType')) && !(step.stepKey === 'price' && isLocationCategory())">
+        <!-- Generic dynamic step (not photos, not immobilier details, not ordinateurs details, not accinfo details, not tablettes details, not location price) -->
+        <div class="form-card" *ngIf="currentStep === (i + 2) && step.stepKey !== 'photos' && !(step.stepKey === 'details' && isOrdinateursCategory()) && !(step.stepKey === 'details' && isAccInfoCategory()) && !(step.stepKey === 'details' && isTabletteCategory()) && !(step.stepKey === 'details' && isImmobilierCategory() && stepHasField(step, 'propertyType')) && !(step.stepKey === 'price' && isLocationCategory())">
           <h2 class="step-title">{{ step.title }}</h2>
           <p class="step-subtitle" *ngIf="step.subtitle">{{ step.subtitle }}</p>
 
