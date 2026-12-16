@@ -537,6 +537,10 @@ export class DeposerAnnonceComponent implements OnInit {
           this.fieldErrors['propertyType'] = true;
           valid = false;
         }
+        if (step.stepKey === 'details' && this.isPhotoAudioVideoCategory()) {
+          if (!this.formData['pavUnivers']) { this.fieldErrors['pavUnivers'] = true; valid = false; }
+          if (!this.formData['pavEtat'])    { this.fieldErrors['pavEtat']    = true; valid = false; }
+        }
         if (step.stepKey === 'details' && this.isTabletteCategory()) {
           if (!this.formData['tabProduit']) { this.fieldErrors['tabProduit'] = true; valid = false; }
           if (!this.formData['tabEtat'])    { this.fieldErrors['tabEtat']    = true; valid = false; }
@@ -812,7 +816,21 @@ export class DeposerAnnonceComponent implements OnInit {
     this.aiGenerating = true;
     const context: any = { title: this.annonce.title, category: this.annonce.category };
 
-    if (this.isTabletteCategory()) {
+    if (this.isPhotoAudioVideoCategory()) {
+      const rawUnivers  = this.formData['pavUnivers']  || '';
+      const rawProduit  = this.formData['pavProduit']  || '';
+      const rawMarque   = this.formData['pavMarque']   || '';
+      const rawCouleur  = this.formData['pavCouleur']  || '';
+      const rawGarantie = this.formData['pavGarantie'] || '';
+      const rawEtat     = this.formData['pavEtat']     || '';
+      if (rawUnivers)  context['univers']  = this.getPavUniversLabel(rawUnivers);
+      if (rawProduit)  context['produit']  = this.getPavProduitLabel(rawProduit);
+      if (rawMarque)   context['marque']   = this.getPavMarqueLabel(rawMarque);
+      if (this.formData['pavAnnee']) context['annee'] = this.formData['pavAnnee'];
+      if (rawCouleur)  context['couleur']  = this.getPavCouleurLabel(rawCouleur);
+      if (rawGarantie === 'true' || rawGarantie === true) context['garantie'] = 'Oui';
+      if (rawEtat)     context['etat']     = this.getPavEtatLabel(rawEtat);
+    } else if (this.isTabletteCategory()) {
       const rawProduit  = this.formData['tabProduit']  || '';
       const rawMarque   = this.formData['tabMarque']   || '';
       const rawEcran    = this.formData['tabEcran']    || '';
@@ -942,6 +960,9 @@ export class DeposerAnnonceComponent implements OnInit {
   }
 
   private buildFallbackDescription(): string {
+    if (this.isPhotoAudioVideoCategory()) {
+      return this.buildPhotoAudioVideoFallbackDescription();
+    }
     if (this.isTabletteCategory()) {
       return this.buildTablettesFallbackDescription();
     }
@@ -1032,6 +1053,31 @@ export class DeposerAnnonceComponent implements OnInit {
     }
 
     desc += `\nN'h\u00e9sitez pas \u00e0 me contacter pour plus d'informations ou pour convenir d'un essai !`;
+    return desc;
+  }
+
+  private buildPhotoAudioVideoFallbackDescription(): string {
+    const univers  = this.getPavUniversLabel(this.formData['pavUnivers']  || '') || '';
+    const produit  = this.getPavProduitLabel(this.formData['pavProduit']  || '') || '';
+    const marque   = this.getPavMarqueLabel(this.formData['pavMarque']    || '') || '';
+    const annee    = this.formData['pavAnnee']   || '';
+    const couleur  = this.getPavCouleurLabel(this.formData['pavCouleur']  || '') || '';
+    const garantie = this.formData['pavGarantie'] === 'true' || this.formData['pavGarantie'] === true;
+    const etat     = this.getPavEtatLabel(this.formData['pavEtat']        || '') || '';
+    const item = produit || univers || 'un appareil';
+    let desc = 'Je vends';
+    if (marque && marque !== 'Autre') desc += ' ' + marque;
+    desc += ' ' + item;
+    if (etat) desc += ' en ' + etat.toLowerCase();
+    desc += '.\n';
+    if (univers)  desc += '- Univers : ' + univers + '\n';
+    if (produit)  desc += '- Produit : ' + produit + '\n';
+    if (marque)   desc += '- Marque : ' + marque + '\n';
+    if (annee)    desc += '- Ann\u00e9e : ' + annee + '\n';
+    if (couleur)  desc += '- Couleur : ' + couleur + '\n';
+    if (garantie) desc += '- Sous garantie constructeur\n';
+    if (etat)     desc += '- \u00c9tat : ' + etat + '\n';
+    desc += `\nN'h\u00e9sitez pas \u00e0 me contacter pour plus d'informations !`;
     return desc;
   }
 
@@ -1636,6 +1682,12 @@ export class DeposerAnnonceComponent implements OnInit {
     return cat.includes('tablette') || cat.includes('liseuse');
   }
 
+  isPhotoAudioVideoCategory(): boolean {
+    const cat = this.normalizeStr(this.annonce.category);
+    return (cat.includes('photo') || cat.includes('audio') || cat.includes('video'))
+      && !cat.includes('ordinateur') && !cat.includes('tablette');
+  }
+
   getPcTypeOptions()    { return [{value:'fixe',label:'Fixe'},{value:'portable',label:'Portable'},{value:'unite_centrale',label:'Unit\u00e9 centrale (seule)'}]; }
   getPcUsageOptions()   { return [{value:'gaming',label:'Gaming'},{value:'polyvalent',label:'Polyvalent'},{value:'bureautique',label:'Bureautique'}]; }
   getPcMarqueOptions()  { return [{value:'apple',label:'Apple'},{value:'samsung',label:'Samsung'},{value:'hp',label:'HP'},{value:'dell',label:'Dell'},{value:'lenovo',label:'Lenovo'},{value:'microsoft',label:'Microsoft'},{value:'asus',label:'Asus'},{value:'acer',label:'Acer'},{value:'msi',label:'MSI'},{value:'autre',label:'Autre'}]; }
@@ -1740,6 +1792,107 @@ export class DeposerAnnonceComponent implements OnInit {
   getTabStockageLabel(v: string){ return this.getTabStockageOptions().find(o=>o.value===v)?.label ?? v; }
   getTabCouleurLabel(v: string) { return this.getTabCouleurOptions().find(o=>o.value===v)?.label ?? v; }
   getTabEtatLabel(v: string)    { return this.getPcEtatOptions().find(o=>o.value===v)?.label ?? v; }
+
+  // ── Photo, Audio, Vidéo ──────────────────────────────────────
+  getPavUniversOptions(): { value: string; label: string }[] {
+    return [
+      { value: 'photo_camera', label: 'Appareil photo et cam\u00e9ra' },
+      { value: 'audio',        label: 'Audio' },
+      { value: 'video',        label: 'Vid\u00e9o' },
+      { value: 'accessoires',  label: 'Accessoires' }
+    ];
+  }
+  getPavProduitOptions(): { value: string; label: string }[] {
+    const univers = this.formData['pavUnivers'] || '';
+    const all: { value: string; label: string; group: string }[] = [
+      { value: 'appareil_photo',     label: 'Appareil photo',                    group: 'photo_camera' },
+      { value: 'objectifs_lentilles',label: 'Objectifs et Lentilles',            group: 'photo_camera' },
+      { value: 'accessoires_photo',  label: 'Accessoires photos',                group: 'photo_camera' },
+      { value: 'camera',             label: 'Cam\u00e9ra',                       group: 'photo_camera' },
+      { value: 'drone',              label: 'Drone',                             group: 'photo_camera' },
+      { value: 'autres_photo',       label: 'Autres',                            group: 'photo_camera' },
+      { value: 'chaine_hifi',        label: 'Cha\u00eene HIFI',                  group: 'audio' },
+      { value: 'enceintes',          label: 'Enceintes',                         group: 'audio' },
+      { value: 'ampli_hifi',         label: 'Ampli HIFI',                        group: 'audio' },
+      { value: 'casque',             label: 'Casque',                            group: 'audio' },
+      { value: 'ecouteurs',          label: 'Ecouteurs',                         group: 'audio' },
+      { value: 'platine_vinyle',     label: 'Platine vinyle et tourne disque',   group: 'audio' },
+      { value: 'radio_reveil',       label: 'Radio r\u00e9veil',                 group: 'audio' },
+      { value: 'lecteur_cd_dvd',     label: 'Lecteur CD / DVD',                  group: 'audio' },
+      { value: 'autres_audio',       label: 'Autres',                            group: 'audio' },
+      { value: 'television',         label: 'T\u00e9l\u00e9vision',              group: 'video' },
+      { value: 'videoprojecteur',    label: 'Vid\u00e9oprojecteur',              group: 'video' },
+      { value: 'decodeur_tv',        label: 'D\u00e9codeur et boitier TV connect\u00e9', group: 'video' },
+      { value: 'autres_video',       label: 'Autres',                            group: 'video' },
+      { value: 'accessoire',         label: 'Accessoire',                        group: 'accessoires' },
+      { value: 'cable_adaptateur',   label: 'C\u00e2ble et adaptateur',          group: 'accessoires' },
+      { value: 'autres_acc',         label: 'Autres',                            group: 'accessoires' }
+    ];
+    if (!univers) return all;
+    return all.filter(o => o.group === univers);
+  }
+  getPavMarqueOptions(): { value: string; label: string }[] {
+    return [
+      { value: 'apple',          label: 'Apple' },
+      { value: 'audio_technica', label: 'Audio-Technica' },
+      { value: 'bang_olufsen',   label: 'Bang & Olufsen' },
+      { value: 'beats',          label: 'Beats' },
+      { value: 'benq',           label: 'Benq' },
+      { value: 'bose',           label: 'Bose' },
+      { value: 'canon',          label: 'Canon' },
+      { value: 'denon',          label: 'Denon' },
+      { value: 'devialet',       label: 'Devialet' },
+      { value: 'dji',            label: 'DJI' },
+      { value: 'epson',          label: 'Epson' },
+      { value: 'fujifilm',       label: 'Fujifilm' },
+      { value: 'gopro',          label: 'GoPro' },
+      { value: 'harman_kardon',  label: 'Harman Kardon' },
+      { value: 'hisense',        label: 'Hisense' },
+      { value: 'jabra',          label: 'Jabra' },
+      { value: 'jbl',            label: 'JBL' },
+      { value: 'jvc',            label: 'JVC' },
+      { value: 'kodak',          label: 'Kodak' },
+      { value: 'leica',          label: 'Leica' },
+      { value: 'lg',             label: 'LG' },
+      { value: 'marantz',        label: 'Marantz' },
+      { value: 'marshall',       label: 'Marshall' },
+      { value: 'nikon',          label: 'Nikon' },
+      { value: 'olympus',        label: 'Olympus' },
+      { value: 'panasonic',      label: 'Panasonic' },
+      { value: 'parrot',         label: 'Parrot' },
+      { value: 'pentax',         label: 'Pentax' },
+      { value: 'philips',        label: 'Philips' },
+      { value: 'pioneer',        label: 'Pioneer' },
+      { value: 'polaroid',       label: 'Polaroid' },
+      { value: 'samsung',        label: 'Samsung' },
+      { value: 'sennheiser',     label: 'Sennheiser' },
+      { value: 'sharp',          label: 'Sharp' },
+      { value: 'sonos',          label: 'Sonos' },
+      { value: 'sony',           label: 'Sony' },
+      { value: 'tcl',            label: 'TCL' },
+      { value: 'technics',       label: 'Technics' },
+      { value: 'toshiba',        label: 'Toshiba' },
+      { value: 'ultimate_ears',  label: 'Ultimate Ears (UE)' },
+      { value: 'yamaha',         label: 'Yamaha' },
+      { value: 'autre',          label: 'Autre' }
+    ];
+  }
+  getPavCouleurOptions(): { value: string; label: string }[] { return this.getTabCouleurOptions(); }
+  getPavEtatOptions()    { return this.getPcEtatOptions(); }
+  getPavUniversLabel(v: string)  { return this.getPavUniversOptions().find(o=>o.value===v)?.label ?? v; }
+  getPavProduitLabel(v: string)  {
+    const all = this.getPavProduitOptions();
+    // search without filter
+    const univers = this.formData['pavUnivers'];
+    const saved = this.formData['pavUnivers'];
+    this.formData['pavUnivers'] = '';
+    const allOpts = this.getPavProduitOptions();
+    this.formData['pavUnivers'] = saved;
+    return allOpts.find(o=>o.value===v)?.label ?? v;
+  }
+  getPavMarqueLabel(v: string)   { return this.getPavMarqueOptions().find(o=>o.value===v)?.label ?? v; }
+  getPavCouleurLabel(v: string)  { return this.getTabCouleurOptions().find(o=>o.value===v)?.label ?? v; }
+  getPavEtatLabel(v: string)     { return this.getPcEtatOptions().find(o=>o.value===v)?.label ?? v; }
 
   triggerPcPhotoInput() {
     const input = document.getElementById('pc-photo-input') as HTMLInputElement;
