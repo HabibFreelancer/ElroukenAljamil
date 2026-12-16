@@ -537,6 +537,10 @@ export class DeposerAnnonceComponent implements OnInit {
           this.fieldErrors['propertyType'] = true;
           valid = false;
         }
+        if (step.stepKey === 'details' && this.isTelephoneCategory()) {
+          if (!this.formData['telProduit']) { this.fieldErrors['telProduit'] = true; valid = false; }
+          if (!this.formData['telEtat'])    { this.fieldErrors['telEtat']    = true; valid = false; }
+        }
         if (step.stepKey === 'details' && this.isPhotoAudioVideoCategory()) {
           if (!this.formData['pavUnivers']) { this.fieldErrors['pavUnivers'] = true; valid = false; }
           if (!this.formData['pavEtat'])    { this.fieldErrors['pavEtat']    = true; valid = false; }
@@ -830,6 +834,20 @@ export class DeposerAnnonceComponent implements OnInit {
       if (rawCouleur)  context['couleur']  = this.getPavCouleurLabel(rawCouleur);
       if (rawGarantie === 'true' || rawGarantie === true) context['garantie'] = 'Oui';
       if (rawEtat)     context['etat']     = this.getPavEtatLabel(rawEtat);
+    } else if (this.isTelephoneCategory()) {
+      const rawProduit  = this.formData['telProduit']  || '';
+      const rawMarque   = this.formData['telMarque']   || '';
+      const rawStockage = this.formData['telStockage'] || '';
+      const rawCouleur  = this.formData['telCouleur']  || '';
+      const rawGarantie = this.formData['telGarantie'] || '';
+      const rawEtat     = this.formData['telEtat']     || '';
+      if (rawProduit)  context['produit']  = this.getTelProduitLabel(rawProduit);
+      if (rawMarque)   context['marque']   = this.getTelMarqueLabel(rawMarque);
+      if (rawStockage) context['stockage'] = this.getTelStockageLabel(rawStockage);
+      if (this.formData['telAnnee']) context['annee'] = this.formData['telAnnee'];
+      if (rawCouleur)  context['couleur']  = this.getTelCouleurLabel(rawCouleur);
+      if (rawGarantie === 'true' || rawGarantie === true) context['garantie'] = 'Oui';
+      if (rawEtat)     context['etat']     = this.getTelEtatLabel(rawEtat);
     } else if (this.isTabletteCategory()) {
       const rawProduit  = this.formData['tabProduit']  || '';
       const rawMarque   = this.formData['tabMarque']   || '';
@@ -960,6 +978,9 @@ export class DeposerAnnonceComponent implements OnInit {
   }
 
   private buildFallbackDescription(): string {
+    if (this.isTelephoneCategory()) {
+      return this.buildTelephoneFallbackDescription();
+    }
     if (this.isPhotoAudioVideoCategory()) {
       return this.buildPhotoAudioVideoFallbackDescription();
     }
@@ -1053,6 +1074,30 @@ export class DeposerAnnonceComponent implements OnInit {
     }
 
     desc += `\nN'h\u00e9sitez pas \u00e0 me contacter pour plus d'informations ou pour convenir d'un essai !`;
+    return desc;
+  }
+
+  private buildTelephoneFallbackDescription(): string {
+    const produit  = this.getTelProduitLabel(this.formData['telProduit']   || '') || '';
+    const marque   = this.getTelMarqueLabel(this.formData['telMarque']    || '') || '';
+    const stockage = this.getTelStockageLabel(this.formData['telStockage'] || '') || '';
+    const annee    = this.formData['telAnnee']   || '';
+    const couleur  = this.getTelCouleurLabel(this.formData['telCouleur']  || '') || '';
+    const garantie = this.formData['telGarantie'] === 'true' || this.formData['telGarantie'] === true;
+    const etat     = this.getTelEtatLabel(this.formData['telEtat']        || '') || '';
+    let desc = 'Je vends';
+    if (marque && marque !== 'Autre') desc += ' ' + marque;
+    desc += produit ? ' ' + produit : ' un smartphone';
+    if (etat) desc += ' en ' + etat.toLowerCase();
+    desc += '.\n';
+    if (produit)  desc += '- Produit : ' + produit + '\n';
+    if (marque)   desc += '- Marque : ' + marque + '\n';
+    if (stockage) desc += '- Stockage : ' + stockage + '\n';
+    if (annee)    desc += '- Ann\u00e9e : ' + annee + '\n';
+    if (couleur)  desc += '- Couleur : ' + couleur + '\n';
+    if (garantie) desc += '- Sous garantie constructeur\n';
+    if (etat)     desc += '- \u00c9tat : ' + etat + '\n';
+    desc += `\nN'h\u00e9sitez pas \u00e0 me contacter pour plus d'informations !`;
     return desc;
   }
 
@@ -1682,6 +1727,11 @@ export class DeposerAnnonceComponent implements OnInit {
     return cat.includes('tablette') || cat.includes('liseuse');
   }
 
+  isTelephoneCategory(): boolean {
+    const cat = this.normalizeStr(this.annonce.category);
+    return cat.includes('telephone') || (cat.includes('objet') && cat.includes('connect'));
+  }
+
   isPhotoAudioVideoCategory(): boolean {
     const cat = this.normalizeStr(this.annonce.category);
     return (cat.includes('photo') || cat.includes('audio') || cat.includes('video'))
@@ -1792,6 +1842,55 @@ export class DeposerAnnonceComponent implements OnInit {
   getTabStockageLabel(v: string){ return this.getTabStockageOptions().find(o=>o.value===v)?.label ?? v; }
   getTabCouleurLabel(v: string) { return this.getTabCouleurOptions().find(o=>o.value===v)?.label ?? v; }
   getTabEtatLabel(v: string)    { return this.getPcEtatOptions().find(o=>o.value===v)?.label ?? v; }
+
+  getTelProduitOptions(): { value: string; label: string }[] {
+    return [
+      { value: 'smartphone',        label: 'Smartphone' },
+      { value: 'telephone_fixe',    label: 'T\u00e9l\u00e9phone fixe' },
+      { value: 'montre_connectee',  label: 'Montre connect\u00e9e' },
+      { value: 'gps_balise',        label: 'GPS et balise (AirTag, SmarTag)' },
+      { value: 'bracelet_connecte', label: 'Bracelet connect\u00e9' },
+      { value: 'assistant_vocal',   label: 'Assistant vocal' },
+      { value: 'domotique',         label: 'Domotique' },
+      { value: 'autres',            label: 'Autres' }
+    ];
+  }
+  getTelMarqueOptions(): { value: string; label: string }[] {
+    return [
+      { value: 'apple',      label: 'Apple' },
+      { value: 'huawei',     label: 'Huawei' },
+      { value: 'samsung',    label: 'Samsung' },
+      { value: 'xiaomi',     label: 'Xiaomi' },
+      { value: 'alcatel',    label: 'Alcatel' },
+      { value: 'archos',     label: 'Archos' },
+      { value: 'asus',       label: 'Asus' },
+      { value: 'blackberry', label: 'Blackberry' },
+      { value: 'fairphone',  label: 'Fairphone' },
+      { value: 'google',     label: 'Google' },
+      { value: 'honor',      label: 'Honor' },
+      { value: 'htc',        label: 'HTC' },
+      { value: 'lenovo',     label: 'Lenovo' },
+      { value: 'lg',         label: 'LG' },
+      { value: 'microsoft',  label: 'Microsoft' },
+      { value: 'mobiwire',   label: 'Mobiwire' },
+      { value: 'motorola',   label: 'Motorola' },
+      { value: 'nokia',      label: 'Nokia' },
+      { value: 'oneplus',    label: 'One plus' },
+      { value: 'oppo',       label: 'Oppo' },
+      { value: 'sony',       label: 'Sony' },
+      { value: 'wiko',       label: 'Wiko' },
+      { value: 'zte',        label: 'ZTE' },
+      { value: 'autre',      label: 'Autre' }
+    ];
+  }
+  getTelCouleurOptions(): { value: string; label: string }[] { return this.getTabCouleurOptions(); }
+  getTelStockageOptions(): { value: string; label: string }[] { return this.getTabStockageOptions(); }
+  getTelEtatOptions()    { return this.getPcEtatOptions(); }
+  getTelProduitLabel(v: string)  { return this.getTelProduitOptions().find(o=>o.value===v)?.label ?? v; }
+  getTelMarqueLabel(v: string)   { return this.getTelMarqueOptions().find(o=>o.value===v)?.label ?? v; }
+  getTelCouleurLabel(v: string)  { return this.getTabCouleurOptions().find(o=>o.value===v)?.label ?? v; }
+  getTelStockageLabel(v: string) { return this.getTabStockageOptions().find(o=>o.value===v)?.label ?? v; }
+  getTelEtatLabel(v: string)     { return this.getPcEtatOptions().find(o=>o.value===v)?.label ?? v; }
 
   // ── Photo, Audio, Vidéo ──────────────────────────────────────
   getPavUniversOptions(): { value: string; label: string }[] {
