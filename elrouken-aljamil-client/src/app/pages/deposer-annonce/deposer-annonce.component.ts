@@ -537,6 +537,14 @@ export class DeposerAnnonceComponent implements OnInit {
           this.fieldErrors['propertyType'] = true;
           valid = false;
         }
+        if (step.stepKey === 'details' && this.isOrdinateursCategory()) {
+          if (!this.formData['pcType'])  { this.fieldErrors['pcType']  = true; valid = false; }
+          if (!this.formData['pcEtat'])  { this.fieldErrors['pcEtat']  = true; valid = false; }
+        }
+        if (step.stepKey === 'details' && this.isAccInfoCategory()) {
+          if (!this.formData['accProduit']) { this.fieldErrors['accProduit'] = true; valid = false; }
+          if (!this.formData['accEtat'])    { this.fieldErrors['accEtat']    = true; valid = false; }
+        }
         return valid;
       }
     }
@@ -800,7 +808,14 @@ export class DeposerAnnonceComponent implements OnInit {
     this.aiGenerating = true;
     const context: any = { title: this.annonce.title, category: this.annonce.category };
 
-    if (this.isOrdinateursCategory()) {
+    if (this.isAccInfoCategory()) {
+      const rawProduit = this.formData['accProduit'] || '';
+      const rawMarque  = this.formData['accMarque']  || '';
+      const rawEtat    = this.formData['accEtat']    || '';
+      if (rawProduit) context['produit'] = this.getAccProduitLabel(rawProduit);
+      if (rawMarque)  context['marque']  = this.getAccMarqueLabel(rawMarque);
+      if (rawEtat)    context['etat']    = this.getAccEtatLabel(rawEtat);
+    } else if (this.isOrdinateursCategory()) {
       const typeLabels: { [k: string]: string } = {
         fixe: 'Fixe', portable: 'Portable', unite_centrale: 'Unit\u00e9 centrale (seule)'
       };
@@ -1562,6 +1577,11 @@ export class DeposerAnnonceComponent implements OnInit {
     return cat.includes('ordinateur');
   }
 
+  isAccInfoCategory(): boolean {
+    const cat = this.normalizeStr(this.annonce.category);
+    return cat.includes('accessoire') && cat.includes('informatique');
+  }
+
   getPcTypeOptions()    { return [{value:'fixe',label:'Fixe'},{value:'portable',label:'Portable'},{value:'unite_centrale',label:'Unit\u00e9 centrale (seule)'}]; }
   getPcUsageOptions()   { return [{value:'gaming',label:'Gaming'},{value:'polyvalent',label:'Polyvalent'},{value:'bureautique',label:'Bureautique'}]; }
   getPcMarqueOptions()  { return [{value:'apple',label:'Apple'},{value:'samsung',label:'Samsung'},{value:'hp',label:'HP'},{value:'dell',label:'Dell'},{value:'lenovo',label:'Lenovo'},{value:'microsoft',label:'Microsoft'},{value:'asus',label:'Asus'},{value:'acer',label:'Acer'},{value:'msi',label:'MSI'},{value:'autre',label:'Autre'}]; }
@@ -1570,6 +1590,37 @@ export class DeposerAnnonceComponent implements OnInit {
   getPcMarqueLabel(v: string) { return this.getPcMarqueOptions().find(o=>o.value===v)?.label ?? v; }
   getPcEtatLabel(v: string)   { return this.getPcEtatOptions().find(o=>o.value===v)?.label ?? v; }
   getPcTypeField(): any { return { fieldKey: 'pcType', options: this.getPcTypeOptions(), isRequired: true, label: 'Type', fieldType: 'select', placeholder: '', helperText: '', defaultValue: '', suffix: '', maxLength: null, validationRegex: '', visibilityCondition: '', isActive: true, displayOrder: 1 }; }
+
+  getAccProduitOptions(): { value: string; label: string }[] {
+    return [
+      {value:'carte_graphique',label:'Carte graphique'},{value:'carte_mere',label:'Carte m\u00e8re'},
+      {value:'processeur',label:'Processeur'},{value:'refroidisseur',label:'Refroidisseur et ventilateur'},
+      {value:'logiciel',label:'Logiciel'},{value:'ecran_moniteur',label:'\u00c9cran / moniteur'},
+      {value:'clavier_souris',label:'Clavier et souris'},{value:'tapis_souris',label:'Tapis de souris'},
+      {value:'imprimante_scanner',label:'Imprimante et scanner'},{value:'reseau_modem',label:'R\u00e9seau et modem'},
+      {value:'webcam',label:'Webcam / cam\u00e9ra'},{value:'cable_adaptateur',label:'C\u00e2ble et adaptateur'},
+      {value:'disque_dur',label:'Disque dur (SSD, HDD)'},{value:'lecteur',label:'Lecteur'},
+      {value:'stockage_leger',label:'Stockage l\u00e9ger (cartes SD, disques, cl\u00e9s USB)'},
+      {value:'hub_station',label:'Hub / station d\'accueil'},{value:'autre',label:'Autre'}
+    ];
+  }
+  getAccMarqueOptions(): { value: string; label: string }[] {
+    return [
+      {value:'adobe',label:'Adobe'},{value:'amd',label:'AMD'},{value:'anker',label:'Anker'},
+      {value:'apple',label:'Apple'},{value:'asus',label:'Asus'},{value:'belkin',label:'Belkin'},
+      {value:'canon',label:'Canon'},{value:'corsair',label:'Corsair'},{value:'dell',label:'Dell'},
+      {value:'hp',label:'HP'},{value:'intel',label:'Intel'},{value:'kingston',label:'Kingston'},
+      {value:'lg',label:'LG'},{value:'logitech',label:'Logitech'},{value:'microsoft',label:'Microsoft'},
+      {value:'msi',label:'MSI'},{value:'nvidia',label:'NVIDIA'},{value:'qnap',label:'QNAP'},
+      {value:'razer',label:'Razer'},{value:'samsung',label:'Samsung'},{value:'sandisk',label:'SanDisk'},
+      {value:'steelseries',label:'SteelSeries'},{value:'synology',label:'Synology'},
+      {value:'ugreen',label:'Ugreen'},{value:'western_digital',label:'Western Digital'},{value:'autre',label:'Autre'}
+    ];
+  }
+  getAccEtatOptions()    { return this.getPcEtatOptions(); }
+  getAccProduitLabel(v: string) { return this.getAccProduitOptions().find(o=>o.value===v)?.label ?? v; }
+  getAccMarqueLabel(v: string)  { return this.getAccMarqueOptions().find(o=>o.value===v)?.label ?? v; }
+  getAccEtatLabel(v: string)    { return this.getPcEtatOptions().find(o=>o.value===v)?.label ?? v; }
 
   triggerPcPhotoInput() {
     const input = document.getElementById('pc-photo-input') as HTMLInputElement;
