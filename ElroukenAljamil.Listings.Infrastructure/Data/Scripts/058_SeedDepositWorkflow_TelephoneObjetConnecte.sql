@@ -36,7 +36,7 @@ BEGIN
     INSERT INTO Categories (MenuId, ParentCategoryId, Name, Slug,
                              ShowInDeposit, IsLink, DisplayOrder, IsActive,
                              CreatedAt, Version)
-    VALUES (@menuId, @parentCatId, N'Téléphone et objet connecté', 'telephones',
+    VALUES (@menuId, @parentCatId, N'Téléphones & Objets connectés', 'telephones',
             1, 1, 5, 1, GETUTCDATE(), 0);
 END
 SELECT @telCatId = Id FROM Categories WHERE Slug = 'telephones' AND MenuId = @menuId;

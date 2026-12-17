@@ -230,10 +230,7 @@ namespace ElroukenAljamil.Listings.API.Controllers
                 && request.ExtraData.TryGetValue("sellerName", out var snObj)
                     ? snObj?.ToString() ?? ""
                     : "";
-            var brand = request.ExtraData != null
-                && request.ExtraData.TryGetValue("brand", out var brandObj)
-                    ? brandObj?.ToString() ?? ""
-                    : "";
+            var brand = ExtractBrand(request.ExtraData);
             await _eventPublisher.PublishListingPublishedAsync(
                 annonce.Id, annonce.Title, annonce.Description, annonce.Price,
                 categoryName, annonce.Condition ?? string.Empty, brand, sellerName, Guid.TryParse(annonce.UserId, out var sid) ? sid : Guid.Empty,
@@ -324,6 +321,80 @@ namespace ElroukenAljamil.Listings.API.Controllers
             _logger.LogInformation("Brouillon {AnnonceId} enregistré par utilisateur {UserId}", annonce.Id, annonce.UserId);
 
             return Ok(new { id = annonce.Id, message = "Brouillon enregistré." });
+        }
+
+        // Mapping value → label pour toutes les marques connues (tous préfixes)
+        private static readonly Dictionary<string, string> _brandLabels = new(StringComparer.OrdinalIgnoreCase)
+        {
+            // Téléphones
+            {"apple","Apple"},{"huawei","Huawei"},{"samsung","Samsung"},{"xiaomi","Xiaomi"},
+            {"alcatel","Alcatel"},{"archos","Archos"},{"asus","Asus"},{"blackberry","Blackberry"},
+            {"fairphone","Fairphone"},{"google","Google"},{"honor","Honor"},{"htc","HTC"},
+            {"lenovo","Lenovo"},{"lg","LG"},{"microsoft","Microsoft"},{"mobiwire","Mobiwire"},
+            {"motorola","Motorola"},{"nokia","Nokia"},{"oneplus","One plus"},{"oppo","Oppo"},
+            {"sony","Sony"},{"wiko","Wiko"},{"zte","ZTE"},
+            // Ordinateurs
+            {"hp","HP"},{"dell","Dell"},{"acer","Acer"},{"msi","MSI"},
+            // Photo/Audio
+            {"canon","Canon"},{"nikon","Nikon"},{"fujifilm","Fujifilm"},{"gopro","GoPro"},
+            {"dji","DJI"},{"bose","Bose"},{"jbl","JBL"},{"sennheiser","Sennheiser"},
+            {"yamaha","Yamaha"},{"panasonic","Panasonic"},{"tcl","TCL"},
+        };
+
+        // Clés extraData contenant la marque selon le préfixe de catégorie
+        private static readonly string[] _brandKeys =
+            { "telMarque", "pcMarque", "tabMarque", "pavMarque", "accMarque", "brand" };
+
+        private static string ExtractBrand(Dictionary<string, object>? extraData)
+        {
+            if (extraData == null) return "";
+            foreach (var key in _brandKeys)
+            {
+                if (extraData.TryGetValue(key, out var val) && val != null)
+                {
+                    var raw = val.ToString() ?? "";
+                    if (!string.IsNullOrEmpty(raw))
+                        return _brandLabels.TryGetValue(raw, out var label) ? label : raw;
+                }
+            }
+            return "";
+        }
+
+        /// <summary>Ré-indexe une annonce existante dans Elasticsearch (admin).</summary>
+        [HttpPost("{id:int}/reindex")]
+        [Authorize]
+        public async Task<IActionResult> Reindex(int id, CancellationToken ct)
+        {
+            var annonce = await _db.Annonces
+                .Include(a => a.Category).ThenInclude(c => c!.Menu)
+                .FirstOrDefaultAsync(a => a.Id == id, ct);
+
+            if (annonce == null) return NotFound();
+
+            var extraData = string.IsNullOrEmpty(annonce.ExtraData)
+                ? null
+                : System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(annonce.ExtraData);
+
+            var imageUrls = extraData != null
+                && extraData.TryGetValue("imageUrls", out var imgObj)
+                && imgObj is System.Text.Json.JsonElement imgEl
+                    ? imgEl.EnumerateArray().Select(e => e.GetString() ?? "").Where(s => s != "").ToList()
+                    : new List<string>();
+
+            var city = annonce.Location ?? "";
+            if (extraData != null && extraData.TryGetValue("city", out var cityObj))
+                city = cityObj?.ToString() ?? city;
+
+            var brand = ExtractBrand(extraData);
+
+            await _eventPublisher.PublishListingPublishedAsync(
+                annonce.Id, annonce.Title, annonce.Description, annonce.Price,
+                annonce.Category?.Name ?? "", annonce.Condition ?? "", brand, "",
+                Guid.TryParse(annonce.UserId, out var sid) ? sid : Guid.Empty,
+                city, imageUrls, CancellationToken.None);
+
+            _logger.LogInformation("Annonce {AnnonceId} ré-indexée avec brand='{Brand}'", id, brand);
+            return Ok(new { id, brand, message = "Ré-indexation lancée." });
         }
 
         /// <summary>Suggère des catégories basées sur les annonces existantes correspondant à la query.</summary>

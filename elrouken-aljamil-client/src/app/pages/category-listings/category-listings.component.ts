@@ -76,10 +76,17 @@ export class CategoryListingsComponent implements OnInit {
   }
 
   // Mapping slug navbar → paramètres ES pour les catégories sans équivalent direct
-  private readonly slugMapping: { [slug: string]: { category: string; query?: string; condition?: string } } = {
+  private readonly slugMapping: { [slug: string]: { category: string; query?: string; condition?: string; brand?: string } } = {
     'neuf':             { category: 'Ventes immobilières', condition: 'neuf' },
     'neuf/appartement': { category: 'Ventes immobilières', condition: 'neuf', query: 'Appartement' },
     'neuf/maison':      { category: 'Ventes immobilières', condition: 'neuf', query: 'Maison' },
+    // Téléphones par marque
+    'telephones/apple':   { category: 'Téléphones & Objets connectés', brand: 'Apple' },
+    'telephones/samsung': { category: 'Téléphones & Objets connectés', brand: 'Samsung' },
+    'telephones/huawei':  { category: 'Téléphones & Objets connectés', brand: 'Huawei' },
+    'telephones/sony':    { category: 'Téléphones & Objets connectés', brand: 'Sony' },
+    'telephones/oneplus': { category: 'Téléphones & Objets connectés', brand: 'One plus' },
+    'telephones/google':  { category: 'Téléphones & Objets connectés', brand: 'Google' },
   };
 
   private resolveParams(menu: any, categories: Category[]) {
@@ -89,9 +96,10 @@ export class CategoryListingsComponent implements OnInit {
       this.searchCategory = mapped.category;
       this.searchQuery = mapped.query || '';
       this.searchCondition = mapped.condition || '';
-      this.searchBrand = '';
+      this.searchBrand = mapped.brand || '';
       const cat = categories.find(c => c.slug === fullSlug || c.slug === this.categorySlug);
-      this.breadcrumbParts = [menu?.name, cat?.name].filter(Boolean) as string[];
+      const sub = categories.find(c => c.slug === fullSlug);
+      this.breadcrumbParts = [menu?.name, cat?.name, sub?.name].filter(Boolean) as string[];
       return;
     }
 

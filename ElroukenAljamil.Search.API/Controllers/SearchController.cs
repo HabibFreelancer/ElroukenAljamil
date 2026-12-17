@@ -30,9 +30,9 @@ namespace ElroukenAljamil.Search.API.Controllers
         [ProducesResponseType(typeof(SearchResultDto), StatusCodes.Status200OK)]
         [ResponseCache(Duration = 30, VaryByQueryKeys = new[]
         {
-        "query", "category", "city", "minPrice", "maxPrice",
-        "latitude", "longitude", "radiusKm", "sellerId", "sortBy", "page", "pageSize"
-    })]
+            "query", "category", "condition", "brand", "city", "minPrice", "maxPrice",
+            "latitude", "longitude", "radiusKm", "sellerId", "sortBy", "page", "pageSize"
+        })]
         public async Task<IActionResult> Search(
             [FromQuery] string? query,
             [FromQuery] string? category,

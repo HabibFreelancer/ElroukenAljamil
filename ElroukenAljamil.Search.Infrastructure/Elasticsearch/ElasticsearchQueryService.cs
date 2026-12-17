@@ -67,9 +67,9 @@ namespace ElroukenAljamil.Search.Infrastructure.Elasticsearch
                     // Filtre par marque
                     if (!string.IsNullOrEmpty(criteria.Brand))
                     {
-                        filter.Add(f => f.Term(t => t
-                            .Field(p => p.Brand.Suffix("keyword"))
-                            .Value(criteria.Brand.ToLower())));
+                        filter.Add(f => f.Match(m => m
+                            .Field(p => p.Brand)
+                            .Query(criteria.Brand)));
                     }
 
                     // Filtre par ville
