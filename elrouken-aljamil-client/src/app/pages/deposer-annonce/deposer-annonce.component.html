@@ -1,4 +1,4 @@
-<div class="deposer-wrapper">
+﻿<div class="deposer-wrapper">
   <!-- Header simplifié -->
   <div class="deposer-header-wrapper">
     <div class="deposer-header">
@@ -834,7 +834,261 @@
           </div>
         </div>
 
-        <!-- Details step for Immobilier: property type icons + "Les critères indispensables" -->
+        <!--         <!-- Details step for Consoles -->
+        <div class="form-card pc-details-card" *ngIf="currentStep === (i + 2) && step.stepKey === 'details' && isConsolesCategory()">
+          <h2 class="step-title">{{ step.title }}</h2>
+          <p class="step-subtitle" *ngIf="step.subtitle">{{ step.subtitle }}</p>
+          <div class="pc-upload-zone" *ngIf="photos.length === 0" (click)="triggerPcPhotoInput()" (dragover)="$event.preventDefault()" (drop)="$event.preventDefault(); onPcPhotosSelected($event)">
+            <svg class="pc-upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4" /><path d="M7 9l5-5 5 5" /><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" /></svg>
+            <p class="pc-upload-text">Cliquez et déposez jusqu'à 20 photos</p>
+            <button type="button" class="btn-pc-import" (click)="$event.stopPropagation(); triggerPcPhotoInput()">Importer</button>
+            <span class="pc-upload-hint">Formats jpg ou png</span>
+          </div>
+          <div class="pc-photos-section" *ngIf="photos.length > 0">
+            <div class="pc-photos-header">
+              <label class="pc-photos-title">Vos photos</label>
+              <button type="button" class="btn-pc-add-photos" (click)="triggerPcPhotoInput()" *ngIf="photos.length < 20">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:14px;height:14px;flex-shrink:0"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
+                Ajouter ({{ 20 - photos.length }} restantes)
+              </button>
+            </div>
+            <div class="pc-preview-grid">
+              <div class="pc-preview-item" *ngFor="let photo of photos; let pi = index" draggable="true" (dragstart)="onDragStart($event, pi)" (dragover)="onDragOver($event)" (drop)="onDrop($event, pi)">
+                <img [src]="photo" alt="Photo {{ pi + 1 }}" />
+                <span class="pc-cover-badge" *ngIf="pi === 0">Couverture</span>
+                <button type="button" class="pc-remove-btn" (click)="removePhoto(pi)" aria-label="Supprimer">&#x2715;</button>
+                <button type="button" class="pc-edit-btn" (click)="openEditor(pi)" aria-label="Modifier">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>
+                </button>
+              </div>
+              <div class="pc-preview-add" *ngIf="photos.length < 20" (click)="triggerPcPhotoInput()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:22px;height:22px"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              </div>
+            </div>
+          </div>
+          <input type="file" id="pc-photo-input" accept="image/*" multiple hidden (change)="onPcPhotosSelected($event)" />
+          <div class="pc-form-fields">
+            <!-- Type Console / Accessoire -->
+            <div class="field-group spaced">
+              <label class="field-label">Type <span class="required">*</span></label>
+              <div class="radio-card-group">
+                <label class="radio-card" [class.selected]="formData['conType'] === 'console'" (click)="formData['conType'] = 'console'">
+                  <input type="radio" name="conType" value="console" [(ngModel)]="formData['conType']" />
+                  <span>Console</span>
+                </label>
+                <label class="radio-card" [class.selected]="formData['conType'] === 'accessoire'" (click)="formData['conType'] = 'accessoire'">
+                  <input type="radio" name="conType" value="accessoire" [(ngModel)]="formData['conType']" />
+                  <span>Accessoire</span>
+                </label>
+              </div>
+            </div>
+            <!-- Marque -->
+            <div class="field-group spaced">
+              <label class="field-label">Marque <span class="required">*</span></label>
+              <div class="searchable-select" [class.input-error]="fieldErrors['conMarque']">
+                <input type="text" class="select-search" placeholder="Rechercher..." [(ngModel)]="fieldSearchTerms['conMarque']" (mousedown)="$event.preventDefault(); openSelectDropdown('conMarque')" />
+                <div class="selected-value" *ngIf="formData['conMarque'] && !fieldDropdownOpen['conMarque']" (click)="$event.stopPropagation(); openSelectDropdown('conMarque')">
+                  {{ getConMarqueLabel(formData['conMarque']) }}
+                  <i class="fa-solid fa-xmark clear-select" (click)="formData['conMarque']=''; formData['conModele']=''; $event.stopPropagation()"></i>
+                </div>
+                <div class="select-dropdown" *ngIf="fieldDropdownOpen['conMarque']">
+                  <div class="select-option" *ngFor="let opt of getConMarqueOptions()" (click)="formData['conMarque']=opt.value; formData['conModele']=''; fieldDropdownOpen['conMarque']=false; clearFieldError('conMarque')">{{ opt.label }}</div>
+                </div>
+              </div>
+              <p class="error-text" *ngIf="fieldErrors['conMarque']">Ce champ est obligatoire.</p>
+            </div>
+            <!-- Modèle conditionnel selon marque -->
+            <div class="field-group spaced" *ngIf="formData['conMarque']">
+              <label class="field-label">Modèle</label>
+              <div class="searchable-select">
+                <input type="text" class="select-search" placeholder="Rechercher..." [(ngModel)]="fieldSearchTerms['conModele']" (mousedown)="$event.preventDefault(); openSelectDropdown('conModele')" />
+                <div class="selected-value" *ngIf="formData['conModele'] && !fieldDropdownOpen['conModele']" (click)="$event.stopPropagation(); openSelectDropdown('conModele')">
+                  {{ getConModeleLabel(formData['conMarque'], formData['conModele']) }}
+                  <i class="fa-solid fa-xmark clear-select" (click)="formData['conModele']=''; $event.stopPropagation()"></i>
+                </div>
+                <div class="select-dropdown" *ngIf="fieldDropdownOpen['conModele']">
+                  <div class="select-option" *ngFor="let opt of getConModeleOptions(formData['conMarque'])" (click)="formData['conModele']=opt.value; fieldDropdownOpen['conModele']=false">{{ opt.label }}</div>
+                </div>
+              </div>
+            </div>
+            <!-- Type d'accessoire visible si conType=accessoire -->
+            <div class="field-group spaced" *ngIf="formData['conType'] === 'accessoire'">
+              <label class="field-label">Type d'accessoire</label>
+              <div class="searchable-select">
+                <input type="text" class="select-search" placeholder="Rechercher..." [(ngModel)]="fieldSearchTerms['conTypeAccessoire']" (mousedown)="$event.preventDefault(); openSelectDropdown('conTypeAccessoire')" />
+                <div class="selected-value" *ngIf="formData['conTypeAccessoire'] && !fieldDropdownOpen['conTypeAccessoire']" (click)="$event.stopPropagation(); openSelectDropdown('conTypeAccessoire')">
+                  {{ getConTypeAccessoireLabel(formData['conTypeAccessoire']) }}
+                  <i class="fa-solid fa-xmark clear-select" (click)="formData['conTypeAccessoire']=''; $event.stopPropagation()"></i>
+                </div>
+                <div class="select-dropdown" *ngIf="fieldDropdownOpen['conTypeAccessoire']">
+                  <div class="select-option" *ngFor="let opt of getConTypeAccessoireOptions()" (click)="formData['conTypeAccessoire']=opt.value; fieldDropdownOpen['conTypeAccessoire']=false">{{ opt.label }}</div>
+                </div>
+              </div>
+            </div>
+            <!-- Couleur -->
+            <div class="field-group spaced">
+              <label class="field-label">Couleur</label>
+              <div class="searchable-select">
+                <input type="text" class="select-search" placeholder="Rechercher..." [(ngModel)]="fieldSearchTerms['conCouleur']" (mousedown)="$event.preventDefault(); openSelectDropdown('conCouleur')" />
+                <div class="selected-value" *ngIf="formData['conCouleur'] && !fieldDropdownOpen['conCouleur']" (click)="$event.stopPropagation(); openSelectDropdown('conCouleur')">
+                  {{ getConCouleurLabel(formData['conCouleur']) }}
+                  <i class="fa-solid fa-xmark clear-select" (click)="formData['conCouleur']=''; $event.stopPropagation()"></i>
+                </div>
+                <div class="select-dropdown" *ngIf="fieldDropdownOpen['conCouleur']">
+                  <div class="select-option" *ngFor="let opt of getConCouleurOptions()" (click)="formData['conCouleur']=opt.value; fieldDropdownOpen['conCouleur']=false">{{ opt.label }}</div>
+                </div>
+              </div>
+            </div>
+            <!-- Année de fabrication -->
+            <div class="field-group spaced">
+              <label class="field-label">Année de fabrication</label>
+              <div class="year-input">
+                <input type="text" [(ngModel)]="formData['conAnnee']" placeholder="AAAA" maxlength="4" inputmode="numeric" (input)="onYearInput('conAnnee')" />
+              </div>
+            </div>
+            <!-- Numéro de série lisible -->
+            <div class="toggle-group">
+              <div class="toggle" [class.active]="formData['conSerialVisible'] === 'true' || formData['conSerialVisible'] === true" (click)="formData['conSerialVisible'] = (formData['conSerialVisible'] === 'true' || formData['conSerialVisible'] === true) ? 'false' : 'true'"><div class="toggle-knob"></div></div>
+              <span>Numéro de série lisible</span>
+            </div>
+            <!-- Sous garantie constructeur -->
+            <div class="toggle-group">
+              <div class="toggle" [class.active]="formData['conGarantie'] === 'true' || formData['conGarantie'] === true" (click)="formData['conGarantie'] = (formData['conGarantie'] === 'true' || formData['conGarantie'] === true) ? 'false' : 'true'"><div class="toggle-knob"></div></div>
+              <span>Sous garantie constructeur</span>
+            </div>
+            <!-- État -->
+            <div class="field-group spaced">
+              <label class="field-label">État <span class="required">*</span></label>
+              <div class="searchable-select" [class.input-error]="fieldErrors['conEtat']">
+                <input type="text" class="select-search" placeholder="Rechercher..." [(ngModel)]="fieldSearchTerms['conEtat']" (mousedown)="$event.preventDefault(); openSelectDropdown('conEtat')" />
+                <div class="selected-value" *ngIf="formData['conEtat'] && !fieldDropdownOpen['conEtat']" (click)="$event.stopPropagation(); openSelectDropdown('conEtat')">
+                  {{ getConEtatLabel(formData['conEtat']) }}
+                  <i class="fa-solid fa-xmark clear-select" (click)="formData['conEtat']=''; $event.stopPropagation()"></i>
+                </div>
+                <div class="select-dropdown" *ngIf="fieldDropdownOpen['conEtat']">
+                  <div class="select-option" *ngFor="let opt of getPcEtatOptions()" (click)="formData['conEtat']=opt.value; fieldDropdownOpen['conEtat']=false; clearFieldError('conEtat')">{{ opt.label }}</div>
+                </div>
+              </div>
+              <p class="error-text" *ngIf="fieldErrors['conEtat']">Ce champ est obligatoire.</p>
+              <a class="condition-guide-link" (click)="showConditionGuide = true">Guide des états</a>
+            </div>
+          </div>
+        </div>
+
+          <!-- Details step for Accessoires telephone & Objets connectes -->
+          <div class="form-card pc-details-card" *ngIf="currentStep === (i + 2) && step.stepKey === 'details' && isAccTelephoneCategory()">
+            <h2 class="step-title">{{ step.title }}</h2>
+            <p class="step-subtitle" *ngIf="step.subtitle">{{ step.subtitle }}</p>
+
+            <!-- Zone upload photos -->
+            <div class="pc-upload-zone" *ngIf="photos.length === 0"
+                 (click)="triggerPcPhotoInput()"
+                 (dragover)="$event.preventDefault()"
+                 (drop)="$event.preventDefault(); onPcPhotosSelected($event)">
+              <svg class="pc-upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 16V4" /><path d="M7 9l5-5 5 5" /><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+              </svg>
+              <p class="pc-upload-text">Cliquez et deposez jusqu'a 20 photos</p>
+              <button type="button" class="btn-pc-import" (click)="$event.stopPropagation(); triggerPcPhotoInput()">Importer</button>
+              <span class="pc-upload-hint">Formats jpg ou png</span>
+            </div>
+
+            <!-- Grille photos apres upload -->
+            <div class="pc-photos-section" *ngIf="photos.length > 0">
+              <div class="pc-photos-header">
+                <label class="pc-photos-title">Vos photos</label>
+                <button type="button" class="btn-pc-add-photos" (click)="triggerPcPhotoInput()" *ngIf="photos.length < 20">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:14px;height:14px;flex-shrink:0">
+                    <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
+                  </svg>
+                  Ajouter ({{ 20 - photos.length }} restantes)
+                </button>
+              </div>
+              <div class="pc-preview-grid">
+                <div class="pc-preview-item" *ngFor="let photo of photos; let pi = index"
+                     draggable="true" (dragstart)="onDragStart($event, pi)" (dragover)="onDragOver($event)" (drop)="onDrop($event, pi)">
+                  <img [src]="photo" alt="Photo {{ pi + 1 }}" />
+                  <span class="pc-cover-badge" *ngIf="pi === 0">Couverture</span>
+                  <button type="button" class="pc-remove-btn" (click)="removePhoto(pi)" aria-label="Supprimer">&times;</button>
+                  <button type="button" class="pc-edit-btn" (click)="openEditor(pi)" aria-label="Modifier">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:12px;height:12px">
+                      <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/>
+                    </svg>
+                  </button>
+                </div>
+                <div class="pc-preview-add" *ngIf="photos.length < 20" (click)="triggerPcPhotoInput()">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:22px;height:22px">
+                    <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+            <input type="file" id="pc-photo-input" accept="image/*" multiple hidden (change)="onPcPhotosSelected($event)" />
+
+            <!-- Champs caracteristiques -->
+            <div class="pc-form-fields">
+              <!-- Produit -->
+              <div class="field-group spaced">
+                <label class="field-label">Produit <span class="required">*</span></label>
+                <div class="searchable-select" [class.input-error]="fieldErrors['atlProduit']">
+                  <input type="text" class="select-search" placeholder="Rechercher..." [(ngModel)]="fieldSearchTerms['atlProduit']" (mousedown)="$event.preventDefault(); openSelectDropdown('atlProduit')" />
+                  <div class="selected-value" *ngIf="formData['atlProduit'] && !fieldDropdownOpen['atlProduit']" (click)="$event.stopPropagation(); openSelectDropdown('atlProduit')">
+                    {{ getAtlProduitLabel(formData['atlProduit']) }}
+                    <i class="fa-solid fa-xmark clear-select" (click)="formData['atlProduit']=''; $event.stopPropagation()"></i>
+                  </div>
+                  <div class="select-dropdown" *ngIf="fieldDropdownOpen['atlProduit']">
+                    <div class="select-option" *ngFor="let opt of getAtlProduitOptions()" (click)="formData['atlProduit']=opt.value; fieldDropdownOpen['atlProduit']=false; clearFieldError('atlProduit')">{{ opt.label }}</div>
+                  </div>
+                </div>
+                <p class="error-text" *ngIf="fieldErrors['atlProduit']">Ce champ est obligatoire.</p>
+              </div>
+              <!-- Marque -->
+              <div class="field-group spaced">
+                <label class="field-label">Marque</label>
+                <div class="searchable-select">
+                  <input type="text" class="select-search" placeholder="Rechercher..." [(ngModel)]="fieldSearchTerms['atlMarque']" (mousedown)="$event.preventDefault(); openSelectDropdown('atlMarque')" />
+                  <div class="selected-value" *ngIf="formData['atlMarque'] && !fieldDropdownOpen['atlMarque']" (click)="$event.stopPropagation(); openSelectDropdown('atlMarque')">
+                    {{ getAtlMarqueLabel(formData['atlMarque']) }}
+                    <i class="fa-solid fa-xmark clear-select" (click)="formData['atlMarque']=''; $event.stopPropagation()"></i>
+                  </div>
+                  <div class="select-dropdown" *ngIf="fieldDropdownOpen['atlMarque']">
+                    <div class="select-option" *ngFor="let opt of getAtlMarqueOptions()" (click)="formData['atlMarque']=opt.value; fieldDropdownOpen['atlMarque']=false">{{ opt.label }}</div>
+                  </div>
+                </div>
+              </div>
+              <!-- Couleur -->
+              <div class="field-group spaced">
+                <label class="field-label">Couleur</label>
+                <div class="searchable-select">
+                  <input type="text" class="select-search" placeholder="Rechercher..." [(ngModel)]="fieldSearchTerms['atlCouleur']" (mousedown)="$event.preventDefault(); openSelectDropdown('atlCouleur')" />
+                  <div class="selected-value" *ngIf="formData['atlCouleur'] && !fieldDropdownOpen['atlCouleur']" (click)="$event.stopPropagation(); openSelectDropdown('atlCouleur')">
+                    {{ getAtlCouleurLabel(formData['atlCouleur']) }}
+                    <i class="fa-solid fa-xmark clear-select" (click)="formData['atlCouleur']=''; $event.stopPropagation()"></i>
+                  </div>
+                  <div class="select-dropdown" *ngIf="fieldDropdownOpen['atlCouleur']">
+                    <div class="select-option" *ngFor="let opt of getAtlCouleurOptions()" (click)="formData['atlCouleur']=opt.value; fieldDropdownOpen['atlCouleur']=false">{{ opt.label }}</div>
+                  </div>
+                </div>
+              </div>
+              <!-- Etat -->
+              <div class="field-group spaced">
+                <label class="field-label">Etat <span class="required">*</span></label>
+                <div class="searchable-select" [class.input-error]="fieldErrors['atlEtat']">
+                  <input type="text" class="select-search" placeholder="Rechercher..." [(ngModel)]="fieldSearchTerms['atlEtat']" (mousedown)="$event.preventDefault(); openSelectDropdown('atlEtat')" />
+                  <div class="selected-value" *ngIf="formData['atlEtat'] && !fieldDropdownOpen['atlEtat']" (click)="$event.stopPropagation(); openSelectDropdown('atlEtat')">
+                    {{ getAtlEtatLabel(formData['atlEtat']) }}
+                    <i class="fa-solid fa-xmark clear-select" (click)="formData['atlEtat']=''; $event.stopPropagation()"></i>
+                  </div>
+                  <div class="select-dropdown" *ngIf="fieldDropdownOpen['atlEtat']">
+                    <div class="select-option" *ngFor="let opt of getAtlEtatOptions()" (click)="formData['atlEtat']=opt.value; fieldDropdownOpen['atlEtat']=false; clearFieldError('atlEtat')">{{ opt.label }}</div>
+                  </div>
+                </div>
+                <p class="error-text" *ngIf="fieldErrors['atlEtat']">Ce champ est obligatoire.</p>
+                <a class="condition-guide-link" (click)="showConditionGuide = true">Guide des Etats</a>
+              </div>
+            </div>
+          </div>
+
         <div class="form-card" *ngIf="currentStep === (i + 2) && step.stepKey === 'details' && isImmobilierCategory() && stepHasField(step, 'propertyType')">
           <h2 class="step-title">{{ step.title }}</h2>
           <p class="step-subtitle" *ngIf="step.subtitle">{{ step.subtitle }}</p>
@@ -1001,7 +1255,7 @@
         </div>
 
         <!-- Generic dynamic step (not photos, not immobilier details, not ordinateurs details, not accinfo details, not tablettes details, not photo-audio-video details, not telephone details, not location price) -->
-        <div class="form-card" *ngIf="currentStep === (i + 2) && step.stepKey !== 'photos' && !(step.stepKey === 'details' && isOrdinateursCategory()) && !(step.stepKey === 'details' && isAccInfoCategory()) && !(step.stepKey === 'details' && isTabletteCategory()) && !(step.stepKey === 'details' && isTelephoneCategory()) && !(step.stepKey === 'details' && isPhotoAudioVideoCategory()) && !(step.stepKey === 'details' && isImmobilierCategory() && stepHasField(step, 'propertyType')) && !(step.stepKey === 'price' && isLocationCategory())">
+        <div class="form-card" *ngIf="currentStep === (i + 2) && step.stepKey !== 'photos' && !(step.stepKey === 'details' && isOrdinateursCategory()) && !(step.stepKey === 'details' && isAccInfoCategory()) && !(step.stepKey === 'details' && isTabletteCategory()) && !(step.stepKey === 'details' && isTelephoneCategory()) && !(step.stepKey === 'details' && isPhotoAudioVideoCategory()) && !(step.stepKey === 'details' && isConsolesCategory()) && !(step.stepKey === 'details' && isAccTelephoneCategory()) && !(step.stepKey === 'details' && isImmobilierCategory() && stepHasField(step, 'propertyType')) && !(step.stepKey === 'price' && isLocationCategory())">
           <h2 class="step-title">{{ step.title }}</h2>
           <p class="step-subtitle" *ngIf="step.subtitle">{{ step.subtitle }}</p>
 

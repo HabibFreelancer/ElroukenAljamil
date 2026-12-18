@@ -68,6 +68,8 @@ public class AiDescriptionService : IAiDescriptionService
         var isMedical     = normalized.Contains("medical") || normalized.Contains("medic");
         var isOrdinateur  = normalized.Contains("ordinateur");
         var isAccInfo     = normalized.Contains("accessoire") && normalized.Contains("informatique");
+        var isAccTelephone = normalized.Contains("accessoire") && (normalized.Contains("telephone") || normalized.Contains("objet"));
+        var isConsole     = normalized.Contains("console");
         var isTablette    = normalized.Contains("tablette") || normalized.Contains("liseuse");
         var isPhotoAudio  = (normalized.Contains("photo") || normalized.Contains("audio") || normalized.Contains("video"))
                           && !normalized.Contains("ordinateur") && !normalized.Contains("tablette");
@@ -85,7 +87,9 @@ public class AiDescriptionService : IAiDescriptionService
         if (isPhotoAudio)         return GenerateFallbackPhotoAudio(context);
         if (isTelephone)          return GenerateFallbackTelephone(context);
         if (isTablette)           return GenerateFallbackTablette(context);
-        if (isAccInfo)           return GenerateFallbackAccInfo(context);
+        if (isAccTelephone)       return GenerateFallbackAccTelephone(context);
+        if (isConsole)            return GenerateFallbackConsole(context);
+        if (isAccInfo)            return GenerateFallbackAccInfo(context);
         if (isOrdinateur)        return GenerateFallbackOrdinateur(context);
         if (isEquipVelo)         return GenerateFallbackEquipVelo(context);
         if (isVelo)              return GenerateFallbackVelo(context);
@@ -178,6 +182,60 @@ public class AiDescriptionService : IAiDescriptionService
         if (!string.IsNullOrEmpty(annee))    sb.AppendLine($"- Annee : {annee}");
         if (!string.IsNullOrEmpty(couleur))  sb.AppendLine($"- Couleur : {couleur}");
         if (garantie == "Oui")               sb.AppendLine("- Sous garantie constructeur");
+        if (!string.IsNullOrEmpty(etat))     sb.AppendLine($"- Etat : {etat}");
+        sb.AppendLine("\nN'hesitez pas a me contacter pour plus d'informations !");
+        return sb.ToString().Trim();
+    }
+
+    private string GenerateFallbackConsole(JsonElement context)
+    {
+        var sb      = new StringBuilder();
+        var type    = GetValue(context, "type")    ?? "";
+        var marque  = GetValue(context, "marque")  ?? "";
+        var modele  = GetValue(context, "modele")  ?? "";
+        var couleur = GetValue(context, "couleur") ?? "";
+        var annee   = GetValue(context, "annee")   ?? "";
+        var garantie= GetValue(context, "garantie")  ?? "";
+        var etat    = GetValue(context, "etat")    ?? "";
+        var typeAcc = GetValue(context, "typeAccessoire") ?? "";
+
+        var isAccessoire = type.Equals("Accessoire", StringComparison.OrdinalIgnoreCase);
+        sb.Append("Je vends");
+        if (!string.IsNullOrEmpty(marque) && marque != "Autre") sb.Append($" {marque}");
+        if (!string.IsNullOrEmpty(modele) && modele != "Autre") sb.Append($" {modele}");
+        else if (isAccessoire && !string.IsNullOrEmpty(typeAcc)) sb.Append($" {typeAcc}");
+        else sb.Append(isAccessoire ? " un accessoire console" : " une console");
+        if (!string.IsNullOrEmpty(etat)) sb.Append($" en {etat.ToLower()}");
+        sb.AppendLine(".");
+        if (!string.IsNullOrEmpty(type))    sb.AppendLine($"- Type : {type}");
+        if (!string.IsNullOrEmpty(marque))  sb.AppendLine($"- Marque : {marque}");
+        if (!string.IsNullOrEmpty(modele))  sb.AppendLine($"- Mod\u00e8le : {modele}");
+        if (isAccessoire && !string.IsNullOrEmpty(typeAcc)) sb.AppendLine($"- Type d'accessoire : {typeAcc}");
+        if (!string.IsNullOrEmpty(couleur)) sb.AppendLine($"- Couleur : {couleur}");
+        if (!string.IsNullOrEmpty(annee))   sb.AppendLine($"- Ann\u00e9e : {annee}");
+        if (garantie == "Oui")              sb.AppendLine("- Sous garantie constructeur");
+        if (!string.IsNullOrEmpty(etat))    sb.AppendLine($"- Etat : {etat}");
+        sb.AppendLine("\nN'hesitez pas a me contacter pour plus d'informations !");
+        return sb.ToString().Trim();
+    }
+
+    private string GenerateFallbackAccTelephone(JsonElement context)
+    {
+        var sb      = new StringBuilder();
+        var produit = GetValue(context, "produit") ?? "";
+        var marque  = GetValue(context, "marque")  ?? "";
+        var couleur = GetValue(context, "couleur") ?? "";
+        var etat    = GetValue(context, "etat")    ?? "";
+
+        sb.Append("Je vends");
+        if (!string.IsNullOrEmpty(marque) && marque != "Autre") sb.Append($" {marque}");
+        if (!string.IsNullOrEmpty(produit)) sb.Append($" {produit}");
+        else sb.Append(" un accessoire téléphone");
+        if (!string.IsNullOrEmpty(etat)) sb.Append($" en {etat.ToLower()}");
+        sb.AppendLine(".");
+        if (!string.IsNullOrEmpty(produit))  sb.AppendLine($"- Produit : {produit}");
+        if (!string.IsNullOrEmpty(marque))   sb.AppendLine($"- Marque : {marque}");
+        if (!string.IsNullOrEmpty(couleur))  sb.AppendLine($"- Couleur : {couleur}");
         if (!string.IsNullOrEmpty(etat))     sb.AppendLine($"- Etat : {etat}");
         sb.AppendLine("\nN'hesitez pas a me contacter pour plus d'informations !");
         return sb.ToString().Trim();
@@ -453,6 +511,11 @@ public class AiDescriptionService : IAiDescriptionService
         var isOrdinateur    = category.Contains("ordinateur", StringComparison.OrdinalIgnoreCase);
         var isAccInfo       = category.Contains("accessoire", StringComparison.OrdinalIgnoreCase)
                             && category.Contains("informatique", StringComparison.OrdinalIgnoreCase);
+        var isAccTelephone  = category.Contains("accessoire", StringComparison.OrdinalIgnoreCase)
+                            && (category.Contains("t\u00e9l\u00e9phone", StringComparison.OrdinalIgnoreCase)
+                            || category.Contains("telephone", StringComparison.OrdinalIgnoreCase)
+                            || category.Contains("objet", StringComparison.OrdinalIgnoreCase));
+        var isConsole       = category.Contains("console", StringComparison.OrdinalIgnoreCase);
         var isTablette      = category.Contains("tablette", StringComparison.OrdinalIgnoreCase)
                             || category.Contains("liseuse", StringComparison.OrdinalIgnoreCase);
         var isPhotoAudio    = (category.Contains("photo", StringComparison.OrdinalIgnoreCase)
@@ -488,6 +551,8 @@ public class AiDescriptionService : IAiDescriptionService
         if (isPhotoAudio)        return BuildPhotoAudioPrompt(context);
         if (isTelephone)         return BuildTelephonePrompt(context);
         if (isTablette)          return BuildTablettePrompt(context);
+        if (isAccTelephone)      return BuildAccTelephonePrompt(context);
+        if (isConsole)           return BuildConsolePrompt(context);
         if (isAccInfo)           return BuildAccInfoPrompt(context);
         if (isOrdinateur)        return BuildOrdinateurPrompt(context);
         if (isEquipVelo)         return BuildEquipVeloPrompt(context);
@@ -533,6 +598,28 @@ public class AiDescriptionService : IAiDescriptionService
         var sb = new StringBuilder();
         sb.AppendLine("Genere une description d'annonce de vente de tablette ou liseuse en francais, style naturel et professionnel.");
         sb.AppendLine("Voici les caracteristiques de l'appareil :");
+        foreach (var prop in context.EnumerateObject())
+            sb.AppendLine($"- {prop.Name}: {prop.Value}");
+        sb.AppendLine("\nReponds UNIQUEMENT avec la description generee, sans commentaire.");
+        return sb.ToString();
+    }
+
+    private string BuildConsolePrompt(JsonElement context)
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine("Genere une description d'annonce de vente de console de jeux ou accessoire gaming en francais, style naturel et professionnel.");
+        sb.AppendLine("Voici les caracteristiques :");
+        foreach (var prop in context.EnumerateObject())
+            sb.AppendLine($"- {prop.Name}: {prop.Value}");
+        sb.AppendLine("\nReponds UNIQUEMENT avec la description generee, sans commentaire.");
+        return sb.ToString();
+    }
+
+    private string BuildAccTelephonePrompt(JsonElement context)
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine("Genere une description d'annonce de vente d'accessoire téléphone ou objet connecté en francais, style naturel et professionnel.");
+        sb.AppendLine("Voici les caracteristiques de l'accessoire :");
         foreach (var prop in context.EnumerateObject())
             sb.AppendLine($"- {prop.Name}: {prop.Value}");
         sb.AppendLine("\nReponds UNIQUEMENT avec la description generee, sans commentaire.");

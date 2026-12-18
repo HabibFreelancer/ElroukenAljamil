@@ -557,6 +557,14 @@ export class DeposerAnnonceComponent implements OnInit {
           if (!this.formData['accProduit']) { this.fieldErrors['accProduit'] = true; valid = false; }
           if (!this.formData['accEtat'])    { this.fieldErrors['accEtat']    = true; valid = false; }
         }
+        if (step.stepKey === 'details' && this.isConsolesCategory()) {
+          if (!this.formData['conMarque']) { this.fieldErrors['conMarque'] = true; valid = false; }
+          if (!this.formData['conEtat'])   { this.fieldErrors['conEtat']   = true; valid = false; }
+        }
+        if (step.stepKey === 'details' && this.isAccTelephoneCategory()) {
+          if (!this.formData['atlProduit']) { this.fieldErrors['atlProduit'] = true; valid = false; }
+          if (!this.formData['atlEtat'])    { this.fieldErrors['atlEtat']    = true; valid = false; }
+        }
         return valid;
       }
     }
@@ -864,14 +872,32 @@ export class DeposerAnnonceComponent implements OnInit {
       if (rawCouleur)  context['couleur']  = this.getTabCouleurLabel(rawCouleur);
       if (rawGarantie === 'true' || rawGarantie === true) context['garantie'] = 'Oui';
       if (rawEtat)     context['etat']     = this.getTabEtatLabel(rawEtat);
+    } else if (this.isAccTelephoneCategory()) {
+      const rawProduit = this.formData['atlProduit'] || '';
+      const rawMarque  = this.formData['atlMarque']  || '';
+      const rawCouleur = this.formData['atlCouleur'] || '';
+      const rawEtat    = this.formData['atlEtat']    || '';
+      if (rawProduit) context['produit'] = this.getAtlProduitLabel(rawProduit);
+      if (rawMarque)  context['marque']  = this.getAtlMarqueLabel(rawMarque);
+      if (rawCouleur) context['couleur'] = this.getAtlCouleurLabel(rawCouleur);
+      if (rawEtat)    context['etat']    = this.getAtlEtatLabel(rawEtat);
+    } else if (this.isConsolesCategory()) {
+      const rawType    = this.formData['conType']           || '';
+      const rawMarque  = this.formData['conMarque']         || '';
+      const rawModele  = this.formData['conModele']         || '';
+      const rawTypeAcc = this.formData['conTypeAccessoire'] || '';
+      const rawCouleur = this.formData['conCouleur']        || '';
+      const rawGarantie= this.formData['conGarantie']       || '';
+      const rawEtat    = this.formData['conEtat']           || '';
+      if (rawType)    context['type']            = rawType === 'console' ? 'Console' : 'Accessoire';
+      if (rawMarque)  context['marque']           = this.getConMarqueLabel(rawMarque);
+      if (rawModele)  context['modele']           = this.getConModeleLabel(rawMarque, rawModele);
+      if (rawTypeAcc) context['typeAccessoire']   = this.getConTypeAccessoireLabel(rawTypeAcc);
+      if (rawCouleur) context['couleur']          = this.getConCouleurLabel(rawCouleur);
+      if (this.formData['conAnnee']) context['annee'] = this.formData['conAnnee'];
+      if (rawGarantie === 'true' || rawGarantie === true) context['garantie'] = 'Oui';
+      if (rawEtat)    context['etat']             = this.getConEtatLabel(rawEtat);
     } else if (this.isAccInfoCategory()) {
-      const rawProduit = this.formData['accProduit'] || '';
-      const rawMarque  = this.formData['accMarque']  || '';
-      const rawEtat    = this.formData['accEtat']    || '';
-      if (rawProduit) context['produit'] = this.getAccProduitLabel(rawProduit);
-      if (rawMarque)  context['marque']  = this.getAccMarqueLabel(rawMarque);
-      if (rawEtat)    context['etat']    = this.getAccEtatLabel(rawEtat);
-    } else if (this.isOrdinateursCategory()) {
       const typeLabels: { [k: string]: string } = {
         fixe: 'Fixe', portable: 'Portable', unite_centrale: 'Unit\u00e9 centrale (seule)'
       };
@@ -981,6 +1007,12 @@ export class DeposerAnnonceComponent implements OnInit {
     if (this.isTelephoneCategory()) {
       return this.buildTelephoneFallbackDescription();
     }
+    if (this.isConsolesCategory()) {
+      return this.buildConsolesFallbackDescription();
+    }
+    if (this.isAccTelephoneCategory()) {
+      return this.buildAccTelephoneFallbackDescription();
+    }
     if (this.isPhotoAudioVideoCategory()) {
       return this.buildPhotoAudioVideoFallbackDescription();
     }
@@ -1074,6 +1106,53 @@ export class DeposerAnnonceComponent implements OnInit {
     }
 
     desc += `\nN'h\u00e9sitez pas \u00e0 me contacter pour plus d'informations ou pour convenir d'un essai !`;
+    return desc;
+  }
+
+
+  private buildAccTelephoneFallbackDescription(): string {
+    const produit = this.getAtlProduitLabel(this.formData['atlProduit'] || '') || '';
+    const marque  = this.getAtlMarqueLabel(this.formData['atlMarque']  || '') || '';
+    const couleur = this.getAtlCouleurLabel(this.formData['atlCouleur'] || '') || '';
+    const etat    = this.getAtlEtatLabel(this.formData['atlEtat']    || '') || '';
+    let desc = 'Je vends';
+    if (marque && marque !== 'Autre') desc += ' ' + marque;
+    desc += produit ? ' ' + produit : ' un accessoire t\u00e9l\u00e9phone';
+    if (etat) desc += ' en ' + etat.toLowerCase();
+    desc += '.\n';
+    if (produit)  desc += '- Produit : ' + produit + '\n';
+    if (marque)   desc += '- Marque : ' + marque + '\n';
+    if (couleur)  desc += '- Couleur : ' + couleur + '\n';
+    if (etat)     desc += '- \u00c9tat : ' + etat + '\n';
+    desc += `\nN'h\u00e9sitez pas \u00e0 me contacter pour plus d'informations !`;
+    return desc;
+  }
+  private buildConsolesFallbackDescription(): string {
+    const type    = this.formData['conType']                                  || '';
+    const marque  = this.getConMarqueLabel(this.formData['conMarque']         || '') || '';
+    const modele  = this.getConModeleLabel(this.formData['conMarque'] || '', this.formData['conModele'] || '') || '';
+    const typeAcc = this.getConTypeAccessoireLabel(this.formData['conTypeAccessoire'] || '') || '';
+    const couleur = this.getConCouleurLabel(this.formData['conCouleur'] || '') || '';
+    const annee   = this.formData['conAnnee']   || '';
+    const garantie= this.formData['conGarantie'] === 'true' || this.formData['conGarantie'] === true;
+    const etat    = this.getConEtatLabel(this.formData['conEtat'] || '') || '';
+    const isAcc   = type === 'accessoire';
+    let desc = 'Je vends';
+    if (marque && marque !== 'Autre') desc += ' ' + marque;
+    if (modele && modele !== 'Autre') desc += ' ' + modele;
+    else if (isAcc && typeAcc) desc += ' ' + typeAcc;
+    else desc += isAcc ? ' un accessoire console' : ' une console';
+    if (etat) desc += ' en ' + etat.toLowerCase();
+    desc += '.\n';
+    if (type)    desc += '- Type : ' + (isAcc ? 'Accessoire' : 'Console') + '\n';
+    if (marque)  desc += '- Marque : ' + marque + '\n';
+    if (modele && modele !== 'Autre') desc += '- Mod\u00e8le : ' + modele + '\n';
+    if (isAcc && typeAcc) desc += '- Type d\'accessoire : ' + typeAcc + '\n';
+    if (couleur) desc += '- Couleur : ' + couleur + '\n';
+    if (annee)   desc += '- Ann\u00e9e : ' + annee + '\n';
+    if (garantie)desc += '- Sous garantie constructeur\n';
+    if (etat)    desc += '- \u00c9tat : ' + etat + '\n';
+    desc += `\nN'h\u00e9sitez pas \u00e0 me contacter pour plus d'informations !`;
     return desc;
   }
 
@@ -1722,12 +1801,54 @@ export class DeposerAnnonceComponent implements OnInit {
     return cat.includes('accessoire') && cat.includes('informatique');
   }
 
+  isConsolesCategory(): boolean {
+    const cat = this.normalizeStr(this.annonce.category);
+    return cat.includes('console');
+  }
+
   isTabletteCategory(): boolean {
     const cat = this.normalizeStr(this.annonce.category);
     return cat.includes('tablette') || cat.includes('liseuse');
   }
 
+  isAccTelephoneCategory(): boolean {
+    const cat = this.normalizeStr(this.annonce.category);
+    return cat.includes('accessoire') && (cat.includes('telephone') || cat.includes('objet'));
+  }
+
+  getAtlProduitOptions(): { value: string; label: string }[] {
+    return [
+      {value:'coque_protection',  label:'Coque et protection'},
+      {value:'chargeur_cable',    label:'Chargeur et c\u00e2ble'},
+      {value:'ecouteurs_casque',  label:'\u00c9couteurs et casque'},
+      {value:'batterie_externe',  label:'Batterie externe'},
+      {value:'support_fixation',  label:'Support et fixation'},
+      {value:'verre_trempe',      label:'Verre tremp\u00e9 et film de protection'},
+      {value:'autre',             label:'Autre'}
+    ];
+  }
+
+  getAtlMarqueOptions(): { value: string; label: string }[] {
+    return [
+      {value:'amazon',     label:'Amazon'},   {value:'anker',      label:'Anker'},
+      {value:'apple',      label:'Apple'},    {value:'belkin',     label:'Belkin'},
+      {value:'fitbit',     label:'Fitbit'},   {value:'garmin',     label:'Garmin'},
+      {value:'kase',       label:'Kase'},     {value:'otterbox',   label:'OtterBox'},
+      {value:'polar',      label:'Polar'},    {value:'rhinoshield', label:'RhinoShield'},
+      {value:'samsung',    label:'Samsung'},  {value:'spigen',     label:'Spigen'},
+      {value:'tuya',       label:'Tuya'},     {value:'autre',      label:'Autre'}
+    ];
+  }
+
+  getAtlCouleurOptions() { return this.getTabCouleurOptions(); }
+  getAtlEtatOptions()    { return this.getPcEtatOptions(); }
+  getAtlProduitLabel(v: string) { return this.getAtlProduitOptions().find(o=>o.value===v)?.label ?? v; }
+  getAtlMarqueLabel(v: string)  { return this.getAtlMarqueOptions().find(o=>o.value===v)?.label ?? v; }
+  getAtlCouleurLabel(v: string) { return this.getTabCouleurOptions().find(o=>o.value===v)?.label ?? v; }
+  getAtlEtatLabel(v: string)    { return this.getPcEtatOptions().find(o=>o.value===v)?.label ?? v; }
+
   isTelephoneCategory(): boolean {
+    if (this.isAccTelephoneCategory()) return false;
     const cat = this.normalizeStr(this.annonce.category);
     return cat.includes('telephone') || (cat.includes('objet') && cat.includes('connect'));
   }
@@ -1777,6 +1898,110 @@ export class DeposerAnnonceComponent implements OnInit {
   getAccProduitLabel(v: string) { return this.getAccProduitOptions().find(o=>o.value===v)?.label ?? v; }
   getAccMarqueLabel(v: string)  { return this.getAccMarqueOptions().find(o=>o.value===v)?.label ?? v; }
   getAccEtatLabel(v: string)    { return this.getPcEtatOptions().find(o=>o.value===v)?.label ?? v; }
+
+  // ── Consoles ─────────────────────────────────────────────────
+  getConMarqueOptions(): { value: string; label: string }[] {
+    return [
+      {value:'sony',        label:'Sony'},        {value:'nintendo',    label:'Nintendo'},
+      {value:'microsoft',   label:'Microsoft'},   {value:'sega',        label:'Sega'},
+      {value:'neo_geo',     label:'Neo-Geo AES'}, {value:'amiga',       label:'Amiga'},
+      {value:'atari',       label:'Atari'},        {value:'amstrad',     label:'Amstrad'},
+      {value:'retro_autre', label:'Autre constructeur retrogaming'}, {value:'autre', label:'Autre'}
+    ];
+  }
+
+  getConModeleOptions(marque: string): { value: string; label: string }[] {
+    const models: { [k: string]: { value: string; label: string }[] } = {
+      sony: [
+        {value:'ps5',label:'PS5'},{value:'ps5_slim',label:'PS5 Slim'},{value:'ps5_pro',label:'PS5 Pro'},
+        {value:'ps4',label:'PS4'},{value:'ps4_slim',label:'PS4 Slim'},{value:'ps4_pro',label:'PS4 Pro'},
+        {value:'ps3',label:'PS3'},{value:'ps3_slim',label:'PS3 Slim'},{value:'ps2',label:'PS2'},
+        {value:'ps2_slim',label:'PS2 Slim'},{value:'ps1',label:'PS1'},{value:'ps_vita',label:'PS VITA'},
+        {value:'psp',label:'PSP'},{value:'ps_classic',label:'PlayStation Classic'},{value:'autre',label:'Autre'}
+      ],
+      nintendo: [
+        {value:'2ds',label:'2DS'},{value:'3ds',label:'3DS'},{value:'3ds_xl',label:'3DS XL'},
+        {value:'nes_mini',label:'Classic NES Mini'},{value:'snes_mini',label:'Classic SNES Mini'},
+        {value:'ds',label:'DS'},{value:'ds_lite',label:'DS Lite'},{value:'dsi',label:'DSi'},
+        {value:'dsi_xl',label:'DSi XL'},{value:'game_boy',label:'Game Boy'},
+        {value:'game_boy_color',label:'Game Boy Color'},{value:'game_boy_advance',label:'Game Boy Advance'},
+        {value:'gamecube',label:'Game cube'},{value:'n64',label:'N64'},{value:'nes',label:'NES'},
+        {value:'new_2ds_xl',label:'New 2DS XL'},{value:'new_3ds',label:'New 3DS'},
+        {value:'new_3ds_xl',label:'New 3DS XL'},{value:'snes',label:'Super Nintendo SNES'},
+        {value:'switch',label:'Switch'},{value:'switch_oled',label:'Switch Oled'},
+        {value:'switch_lite',label:'Switch Lite'},{value:'switch_2',label:'Switch 2'},
+        {value:'wii',label:'Wii'},{value:'wii_u',label:'Wii U'},{value:'autre',label:'Autre'}
+      ],
+      microsoft: [
+        {value:'xbox_series_x',label:'Xbox Series X'},{value:'xbox_series_s',label:'Xbox Series S'},
+        {value:'xbox_one',label:'Xbox One'},{value:'xbox_360',label:'Xbox 360'},
+        {value:'xbox',label:'Xbox'},{value:'autre',label:'Autre'}
+      ],
+      sega: [
+        {value:'sg1000',label:'SG-1000'},{value:'master_system',label:'Master System'},
+        {value:'master_system_2',label:'Master System II'},{value:'game_gear',label:'Game Gear'},
+        {value:'mega_drive',label:'Mega Drive / Genesis'},{value:'mega_drive_2',label:'Mega Drive II'},
+        {value:'mega_cd',label:'Mega-CD'},{value:'32x',label:'32X'},
+        {value:'mega_drive_mini',label:'Mega Drive Mini'},{value:'mega_drive_mini_2',label:'Mega Drive Mini 2'},
+        {value:'saturn',label:'Saturn'},{value:'dreamcast',label:'Dreamcast'},{value:'autre',label:'Autre'}
+      ],
+      neo_geo: [
+        {value:'neo_geo_aes',label:'Neo-Geo AES (version salon standard)'},
+        {value:'neo_geo_aes_jp',label:'Neo-Geo AES JP (version japonaise)'},
+        {value:'neo_geo_aes_us',label:'Neo-Geo AES US (version am\u00e9ricaine)'},
+        {value:'neo_geo_aes_eu',label:'Neo-Geo AES EU (version europ\u00e9enne)'},
+        {value:'neo_geo_cd',label:'Neo-Geo CD (mod\u00e8le \u00e0 chargement par le dessus / Top-Loader)'},
+        {value:'neo_geo_cd_front',label:'Neo-Geo CD Front-Loader (mod\u00e8le \u00e0 tiroir frontal)'},
+        {value:'neo_geo_cdz',label:'Neo-Geo CDZ (version japonaise \u00e0 lecteur CD plus rapide)'},
+        {value:'neo_geo_pocket',label:'Neo-Geo Pocket'},{value:'neo_geo_pocket_color',label:'Neo-Geo Pocket Color'},
+        {value:'neo_geo_x',label:'Neo-Geo X'},{value:'neo_geo_mini',label:'Neo-Geo Mini'},{value:'autre',label:'Autre'}
+      ],
+      amiga: [
+        {value:'amiga_600',label:'600'},{value:'amiga_2000',label:'2000'},{value:'amiga_3000',label:'3000'},
+        {value:'amiga_4000',label:'4000'},{value:'amiga_4000t',label:'4000T'},
+        {value:'amiga_cd32',label:'CD 32'},{value:'autre',label:'Autre'}
+      ],
+      atari: [
+        {value:'atari_2600',label:'Atari 2600'},{value:'atari_5200',label:'Atari 5200'},
+        {value:'atari_7800',label:'Atari 7800'},{value:'atari_jaguar',label:'Atari Jaguar'},
+        {value:'atari_jaguar_cd',label:'Atari Jaguar CD'},{value:'atari_lynx',label:'Atari Lynx'},
+        {value:'atari_lynx_2',label:'Atari Lynx II'},{value:'atari_xegs',label:'Atari XEGS'},
+        {value:'flashback',label:'Flashback'},{value:'game_brain',label:'Game Brain'},
+        {value:'stunt_cycle',label:'Stunt Cycle'},{value:'vcs',label:'VCS'},
+        {value:'video_pinball',label:'Video Pinball'},{value:'autre',label:'Autre'}
+      ],
+      amstrad: [
+        {value:'amstrad_6128',label:'Amstrad 6128'},{value:'amstrad_6128_plus',label:'Amstrad 6128 Plus'},
+        {value:'amstrad_gx4000',label:'Amstrad GX4000'},{value:'autre',label:'Autre'}
+      ],
+      retro_autre: [
+        {value:'anbernic',label:'Anbernic'},{value:'commodore_64',label:'Commodore 64'},{value:'autre',label:'Autre'}
+      ],
+      autre: [{value:'autre',label:'Autre'}]
+    };
+    return models[marque] || [{value:'autre',label:'Autre'}];
+  }
+
+  getConTypeAccessoireOptions(): { value: string; label: string }[] {
+    return [
+      {value:'casque_vr',             label:'Casque VR et cam\u00e9ra'},
+      {value:'casque_gaming',         label:'Casque gaming'},
+      {value:'manette',               label:'Manette et contr\u00f4leur'},
+      {value:'volant_pedalier',        label:'Volant et p\u00e9dalier'},
+      {value:'support_station',        label:'Support et station'},
+      {value:'cable_batterie',         label:'C\u00e2ble, batterie et chargeur'},
+      {value:'housse_protection',      label:'Housse et protection'},
+      {value:'accessoires_specifiques',label:'Accessoires sp\u00e9cifiques (guitare, pistolet, balance ...)'},
+      {value:'autre',                  label:'Autre'}
+    ];
+  }
+
+  getConCouleurOptions() { return this.getTabCouleurOptions(); }
+  getConMarqueLabel(v: string)                        { return this.getConMarqueOptions().find(o=>o.value===v)?.label ?? v; }
+  getConModeleLabel(marque: string, v: string)        { return this.getConModeleOptions(marque).find(o=>o.value===v)?.label ?? v; }
+  getConTypeAccessoireLabel(v: string)                { return this.getConTypeAccessoireOptions().find(o=>o.value===v)?.label ?? v; }
+  getConCouleurLabel(v: string)                       { return this.getConCouleurOptions().find(o=>o.value===v)?.label ?? v; }
+  getConEtatLabel(v: string)                          { return this.getPcEtatOptions().find(o=>o.value===v)?.label ?? v; }
 
   getTabProduitOptions(): { value: string; label: string }[] {
     return [

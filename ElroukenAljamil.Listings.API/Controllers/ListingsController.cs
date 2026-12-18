@@ -326,6 +326,10 @@ namespace ElroukenAljamil.Listings.API.Controllers
         // Mapping value → label pour toutes les marques connues (tous préfixes)
         private static readonly Dictionary<string, string> _brandLabels = new(StringComparer.OrdinalIgnoreCase)
         {
+            // Accessoires téléphone
+            {"amazon","Amazon"},{"anker","Anker"},{"fitbit","Fitbit"},{"garmin","Garmin"},
+            {"kase","Kase"},{"otterbox","OtterBox"},{"polar","Polar"},{"rhinoshield","RhinoShield"},
+            {"spigen","Spigen"},{"tuya","Tuya"},
             // Téléphones
             {"apple","Apple"},{"huawei","Huawei"},{"samsung","Samsung"},{"xiaomi","Xiaomi"},
             {"alcatel","Alcatel"},{"archos","Archos"},{"asus","Asus"},{"blackberry","Blackberry"},
@@ -343,7 +347,7 @@ namespace ElroukenAljamil.Listings.API.Controllers
 
         // Clés extraData contenant la marque selon le préfixe de catégorie
         private static readonly string[] _brandKeys =
-            { "telMarque", "pcMarque", "tabMarque", "pavMarque", "accMarque", "brand" };
+            { "conMarque", "atlMarque", "telMarque", "pcMarque", "tabMarque", "pavMarque", "accMarque", "brand" };
 
         private static string ExtractBrand(Dictionary<string, object>? extraData)
         {
