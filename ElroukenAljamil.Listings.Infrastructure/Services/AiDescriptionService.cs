@@ -69,7 +69,8 @@ public class AiDescriptionService : IAiDescriptionService
         var isOrdinateur  = normalized.Contains("ordinateur");
         var isAccInfo     = normalized.Contains("accessoire") && normalized.Contains("informatique");
         var isAccTelephone = normalized.Contains("accessoire") && (normalized.Contains("telephone") || normalized.Contains("objet"));
-        var isConsole     = normalized.Contains("console");
+        var isJeuxVideo   = normalized.Contains("jeux") && normalized.Contains("video");
+        var isConsole     = !isJeuxVideo && normalized.Contains("console");
         var isTablette    = normalized.Contains("tablette") || normalized.Contains("liseuse");
         var isPhotoAudio  = (normalized.Contains("photo") || normalized.Contains("audio") || normalized.Contains("video"))
                           && !normalized.Contains("ordinateur") && !normalized.Contains("tablette");
@@ -88,6 +89,7 @@ public class AiDescriptionService : IAiDescriptionService
         if (isTelephone)          return GenerateFallbackTelephone(context);
         if (isTablette)           return GenerateFallbackTablette(context);
         if (isAccTelephone)       return GenerateFallbackAccTelephone(context);
+        if (isJeuxVideo)          return GenerateFallbackJeuxVideo(context);
         if (isConsole)            return GenerateFallbackConsole(context);
         if (isAccInfo)            return GenerateFallbackAccInfo(context);
         if (isOrdinateur)        return GenerateFallbackOrdinateur(context);
@@ -183,6 +185,32 @@ public class AiDescriptionService : IAiDescriptionService
         if (!string.IsNullOrEmpty(couleur))  sb.AppendLine($"- Couleur : {couleur}");
         if (garantie == "Oui")               sb.AppendLine("- Sous garantie constructeur");
         if (!string.IsNullOrEmpty(etat))     sb.AppendLine($"- Etat : {etat}");
+        sb.AppendLine("\nN'hesitez pas a me contacter pour plus d'informations !");
+        return sb.ToString().Trim();
+    }
+
+    private string GenerateFallbackJeuxVideo(JsonElement context)
+    {
+        var sb      = new StringBuilder();
+        var type    = GetValue(context, "type")    ?? "";
+        var marque  = GetValue(context, "marque")  ?? "";
+        var modele  = GetValue(context, "modele")  ?? "";
+        var typeAcc = GetValue(context, "typeAccessoire") ?? "";
+        var etat    = GetValue(context, "etat")    ?? "";
+
+        var isAccessoire = type.Equals("Accessoire", StringComparison.OrdinalIgnoreCase);
+        sb.Append("Je vends");
+        if (!string.IsNullOrEmpty(marque) && marque != "Autre") sb.Append($" {marque}");
+        if (!string.IsNullOrEmpty(modele) && modele != "Autre") sb.Append($" {modele}");
+        else if (isAccessoire && !string.IsNullOrEmpty(typeAcc)) sb.Append($" {typeAcc}");
+        else sb.Append(isAccessoire ? " un accessoire jeu vid\u00e9o" : " une console");
+        if (!string.IsNullOrEmpty(etat)) sb.Append($" en {etat.ToLower()}");
+        sb.AppendLine(".");
+        if (!string.IsNullOrEmpty(type))    sb.AppendLine($"- Type : {type}");
+        if (!string.IsNullOrEmpty(marque))  sb.AppendLine($"- Marque : {marque}");
+        if (!string.IsNullOrEmpty(modele) && modele != "Autre") sb.AppendLine($"- Mod\u00e8le : {modele}");
+        if (isAccessoire && !string.IsNullOrEmpty(typeAcc)) sb.AppendLine($"- Type d'accessoire : {typeAcc}");
+        if (!string.IsNullOrEmpty(etat))    sb.AppendLine($"- Etat : {etat}");
         sb.AppendLine("\nN'hesitez pas a me contacter pour plus d'informations !");
         return sb.ToString().Trim();
     }
@@ -515,7 +543,10 @@ public class AiDescriptionService : IAiDescriptionService
                             && (category.Contains("t\u00e9l\u00e9phone", StringComparison.OrdinalIgnoreCase)
                             || category.Contains("telephone", StringComparison.OrdinalIgnoreCase)
                             || category.Contains("objet", StringComparison.OrdinalIgnoreCase));
-        var isConsole       = category.Contains("console", StringComparison.OrdinalIgnoreCase);
+        var isJeuxVideo     = category.Contains("jeux", StringComparison.OrdinalIgnoreCase)
+                            && (category.Contains("vid\u00e9o", StringComparison.OrdinalIgnoreCase)
+                            || category.Contains("video", StringComparison.OrdinalIgnoreCase));
+        var isConsole       = !isJeuxVideo && category.Contains("console", StringComparison.OrdinalIgnoreCase);
         var isTablette      = category.Contains("tablette", StringComparison.OrdinalIgnoreCase)
                             || category.Contains("liseuse", StringComparison.OrdinalIgnoreCase);
         var isPhotoAudio    = (category.Contains("photo", StringComparison.OrdinalIgnoreCase)
@@ -552,6 +583,7 @@ public class AiDescriptionService : IAiDescriptionService
         if (isTelephone)         return BuildTelephonePrompt(context);
         if (isTablette)          return BuildTablettePrompt(context);
         if (isAccTelephone)      return BuildAccTelephonePrompt(context);
+        if (isJeuxVideo)         return BuildJeuxVideoPrompt(context);
         if (isConsole)           return BuildConsolePrompt(context);
         if (isAccInfo)           return BuildAccInfoPrompt(context);
         if (isOrdinateur)        return BuildOrdinateurPrompt(context);
@@ -598,6 +630,17 @@ public class AiDescriptionService : IAiDescriptionService
         var sb = new StringBuilder();
         sb.AppendLine("Genere une description d'annonce de vente de tablette ou liseuse en francais, style naturel et professionnel.");
         sb.AppendLine("Voici les caracteristiques de l'appareil :");
+        foreach (var prop in context.EnumerateObject())
+            sb.AppendLine($"- {prop.Name}: {prop.Value}");
+        sb.AppendLine("\nReponds UNIQUEMENT avec la description generee, sans commentaire.");
+        return sb.ToString();
+    }
+
+    private string BuildJeuxVideoPrompt(JsonElement context)
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine("Genere une description d'annonce de vente de jeu video ou accessoire gaming en francais, style naturel et professionnel.");
+        sb.AppendLine("Voici les caracteristiques :");
         foreach (var prop in context.EnumerateObject())
             sb.AppendLine($"- {prop.Name}: {prop.Value}");
         sb.AppendLine("\nReponds UNIQUEMENT avec la description generee, sans commentaire.");

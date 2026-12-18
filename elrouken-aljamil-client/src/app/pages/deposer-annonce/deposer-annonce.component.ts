@@ -557,6 +557,10 @@ export class DeposerAnnonceComponent implements OnInit {
           if (!this.formData['accProduit']) { this.fieldErrors['accProduit'] = true; valid = false; }
           if (!this.formData['accEtat'])    { this.fieldErrors['accEtat']    = true; valid = false; }
         }
+        if (step.stepKey === 'details' && this.isJeuxVideoCategory()) {
+          if (!this.formData['jvMarque']) { this.fieldErrors['jvMarque'] = true; valid = false; }
+          if (!this.formData['jvEtat'])   { this.fieldErrors['jvEtat']   = true; valid = false; }
+        }
         if (step.stepKey === 'details' && this.isConsolesCategory()) {
           if (!this.formData['conMarque']) { this.fieldErrors['conMarque'] = true; valid = false; }
           if (!this.formData['conEtat'])   { this.fieldErrors['conEtat']   = true; valid = false; }
@@ -881,6 +885,13 @@ export class DeposerAnnonceComponent implements OnInit {
       if (rawMarque)  context['marque']  = this.getAtlMarqueLabel(rawMarque);
       if (rawCouleur) context['couleur'] = this.getAtlCouleurLabel(rawCouleur);
       if (rawEtat)    context['etat']    = this.getAtlEtatLabel(rawEtat);
+    } else if (this.isJeuxVideoCategory()) {
+      const rawMarque  = this.formData['jvMarque']  || '';
+      const rawModele  = this.formData['jvModele']  || '';
+      const rawEtat    = this.formData['jvEtat']    || '';
+      if (rawMarque)  context['marque']  = this.getConMarqueLabel(rawMarque);
+      if (rawModele)  context['modele']  = this.getConModeleLabel(rawMarque, rawModele);
+      if (rawEtat)    context['etat']    = this.getConEtatLabel(rawEtat);
     } else if (this.isConsolesCategory()) {
       const rawType    = this.formData['conType']           || '';
       const rawMarque  = this.formData['conMarque']         || '';
@@ -1004,6 +1015,9 @@ export class DeposerAnnonceComponent implements OnInit {
   }
 
   private buildFallbackDescription(): string {
+    if (this.isJeuxVideoCategory()) {
+      return this.buildJeuxVideoFallbackDescription();
+    }
     if (this.isTelephoneCategory()) {
       return this.buildTelephoneFallbackDescription();
     }
@@ -1127,6 +1141,23 @@ export class DeposerAnnonceComponent implements OnInit {
     desc += `\nN'h\u00e9sitez pas \u00e0 me contacter pour plus d'informations !`;
     return desc;
   }
+  private buildJeuxVideoFallbackDescription(): string {
+    const marque  = this.getConMarqueLabel(this.formData['jvMarque'] || '') || '';
+    const modele  = this.getConModeleLabel(this.formData['jvMarque'] || '', this.formData['jvModele'] || '') || '';
+    const etat    = this.getConEtatLabel(this.formData['jvEtat'] || '') || '';
+    let desc = 'Je vends';
+    if (marque && marque !== 'Autre') desc += ' ' + marque;
+    if (modele && modele !== 'Autre') desc += ' ' + modele;
+    else desc += ' un jeu vid\u00e9o / console';
+    if (etat) desc += ' en ' + etat.toLowerCase();
+    desc += '.\n';
+    if (marque)  desc += '- Marque : ' + marque + '\n';
+    if (modele && modele !== 'Autre') desc += '- Mod\u00e8le : ' + modele + '\n';
+    if (etat)    desc += '- \u00c9tat : ' + etat + '\n';
+    desc += `\nN'h\u00e9sitez pas \u00e0 me contacter pour plus d'informations !`;
+    return desc;
+  }
+
   private buildConsolesFallbackDescription(): string {
     const type    = this.formData['conType']                                  || '';
     const marque  = this.getConMarqueLabel(this.formData['conMarque']         || '') || '';
@@ -1803,7 +1834,12 @@ export class DeposerAnnonceComponent implements OnInit {
 
   isConsolesCategory(): boolean {
     const cat = this.normalizeStr(this.annonce.category);
-    return cat.includes('console');
+    return cat.includes('console') && !cat.includes('jeux');
+  }
+
+  isJeuxVideoCategory(): boolean {
+    const cat = this.normalizeStr(this.annonce.category);
+    return cat.includes('jeux') && cat.includes('video');
   }
 
   isTabletteCategory(): boolean {
@@ -1856,7 +1892,7 @@ export class DeposerAnnonceComponent implements OnInit {
   isPhotoAudioVideoCategory(): boolean {
     const cat = this.normalizeStr(this.annonce.category);
     return (cat.includes('photo') || cat.includes('audio') || cat.includes('video'))
-      && !cat.includes('ordinateur') && !cat.includes('tablette');
+      && !cat.includes('jeux') && !cat.includes('ordinateur') && !cat.includes('tablette');
   }
 
   getPcTypeOptions()    { return [{value:'fixe',label:'Fixe'},{value:'portable',label:'Portable'},{value:'unite_centrale',label:'Unit\u00e9 centrale (seule)'}]; }
